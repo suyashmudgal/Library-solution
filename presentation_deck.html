@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardMaker — Investor & Client Pitch Deck Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top presentation toolbar */
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-b: 1px solid rgba(51, 65, 85, 0.6);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: #334155;
+      color: #fff;
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: #059669;
+      border-color: #10b981;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #10b981;
+    }
+
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    /* Presentation Stage */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .slide-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      user-select: none;
+    }
+
+    .slide-viewport img.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.99); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Navigation Arrows Overlay */
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    .nav-arrow:hover {
+      background: rgba(16, 185, 129, 0.8);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .nav-arrow.prev { left: 16px; }
+    .nav-arrow.next { right: 16px; }
+
+    /* Speaker Notes Container */
+    .notes-card {
+      width: 100%;
+      max-width: 1120px;
+      margin-top: 20px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .notes-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .notes-content {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+
+    .notes-content p {
+      margin-bottom: 10px;
+    }
+
+    .notes-content strong {
+      color: #f8fafc;
+    }
+
+    /* Thumbnail Strip */
+    .thumbnails {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      overflow-x: auto;
+      padding: 10px 0;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    .thumb {
+      flex: 0 0 160px;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #1e293b;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: all 0.2s ease;
+      background: #000;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb:hover {
+      opacity: 0.9;
+      border-color: #475569;
+    }
+
+    .thumb.active {
+      opacity: 1;
+      border-color: #10b981;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Keyboard hints */
+    .keyboard-hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .kbd {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #94a3b8;
+    }
+
+    /* Print styles */
+    @media print {
+      header, .notes-card, .thumbnails, .keyboard-hint, .nav-arrow {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .slide-viewport {
+        max-width: 100%;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .slide-viewport img {
+        display: block !important;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">C</div>
+      <div>
+        <div class="brand-title">CardMaker Presentation</div>
+        <div class="brand-sub">Digital Membership & Smart ID Platform</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <span class="slide-counter" id="counter">SLIDE 1 OF 5</span>
+      <button class="btn" id="prevBtn" onclick="prevSlide()">◀ Previous</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextSlide()">Next ▶</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+      <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="slide-viewport" id="viewport">
+      <button class="nav-arrow prev" onclick="prevSlide()">❮</button>
+      <button class="nav-arrow next" onclick="nextSlide()">❯</button>
+
+      <img src="public/slides/slide_1_cover.jpg" alt="Slide 1 - Title Cover" class="active" data-slide="1">
+      <img src="public/slides/slide_2_problem.jpg" alt="Slide 2 - The Problem" data-slide="2">
+      <img src="public/slides/slide_3_how_it_works.jpg" alt="Slide 3 - How It Works" data-slide="3">
+      <img src="public/slides/slide_4_features.jpg" alt="Slide 4 - Features & Architecture" data-slide="4">
+      <img src="public/slides/slide_5_roi_pricing.jpg" alt="Slide 5 - ROI & Pricing" data-slide="5">
+    </div>
+
+    <div class="thumbnails" id="thumbs">
+      <div class="thumb active" onclick="goToSlide(1)">
+        <img src="public/slides/slide_1_cover.jpg" alt="Cover">
+      </div>
+      <div class="thumb" onclick="goToSlide(2)">
+        <img src="public/slides/slide_2_problem.jpg" alt="Problem">
+      </div>
+      <div class="thumb" onclick="goToSlide(3)">
+        <img src="public/slides/slide_3_how_it_works.jpg" alt="How It Works">
+      </div>
+      <div class="thumb" onclick="goToSlide(4)">
+        <img src="public/slides/slide_4_features.jpg" alt="Features">
+      </div>
+      <div class="thumb" onclick="goToSlide(5)">
+        <img src="public/slides/slide_5_roi_pricing.jpg" alt="ROI & Pricing">
+      </div>
+    </div>
+
+    <!-- Speaker Notes -->
+    <div class="notes-card" id="notesBox">
+      <div class="notes-header">
+        <span class="notes-tag">🎙️ Presenter Script ("What to Say")</span>
+        <span id="notesTitle" style="font-size: 12px; color: #94a3b8; font-weight: 600;">Slide 1: Cover & Vision</span>
+      </div>
+      <div class="notes-content" id="notesText">
+        <p><em>"Good morning/afternoon everyone. Every day, thousands of students walk into study rooms, reading libraries, coaching academies, and gyms. Yet, almost 90% of these establishments still track memberships using dog-eared paper registers and fragile, costly paper or plastic ID cards."</em></p>
+        <p><strong>Key Message:</strong> Today, I am excited to introduce <strong>CardMaker</strong> — the platform that turns every venue into a contactless, modern, paperless institution with zero recurring cloud database expenses.</p>
+      </div>
+    </div>
+
+    <div class="keyboard-hint">
+      <span>Use <span class="kbd">←</span> <span class="kbd">→</span> or <span class="kbd">Space</span> to navigate</span>
+      <span>Press <span class="kbd">F</span> for Fullscreen</span>
+    </div>
+  </main>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 5;
+
+    const scripts = {
+      1: {
+        title: "Slide 1: Cover & Vision",
+        text: `<p><em>"Good morning/afternoon everyone. Every day, thousands of students walk into study rooms, reading libraries, coaching academies, and gyms. Yet, almost 90% of these establishments still track memberships using dog-eared paper registers and fragile, costly paper or plastic ID cards."</em></p>
+        <p><strong>Key Message:</strong> Today, I am excited to introduce <strong>CardMaker</strong> — the platform that turns every venue into a contactless, modern, paperless institution with zero recurring cloud database expenses.</p>`
+      },
+      2: {
+        title: "Slide 2: The Core Problem",
+        text: `<p><em>"Let's look at the ground reality. Venue owners face four major bottlenecks daily: manual paper registers get messy or lost; printing plastic ID cards costs ₹40 to ₹80 each with days of delivery delay; expired memberships sit in reserved seats unnoticed; and existing ERP software costs thousands of rupees each month."</em></p>
+        <p><strong>Key Message:</strong> Venue owners are losing money, wasting hours, and frustrating students with archaic tools.</p>`
+      },
+      3: {
+        title: "Slide 3: How It Works — 3 Simple Steps",
+        text: `<p><em>"CardMaker streamlines everything into 3 effortless steps: First, the student walks in, scans the desk QR standee, and fills a 30-second form on their phone. Second, the receptionist verifies the fee and approves it in one click. Third, the student immediately receives their verified digital pass with live dates and PDF download."</em></p>
+        <p><strong>Key Message:</strong> No app downloads. No forgotten passwords. Complete digital onboarding in under 60 seconds.</p>`
+      },
+      4: {
+        title: "Slide 4: Powerful Features & Architecture",
+        text: `<p><em>"Notice what powers this under the hood: CardMaker connects directly to Google Sheets through Google Apps Script. This means the client pays ₹0 in database server bills. They can search any student in 2 seconds, export ready-to-print A4 standees, and download high-resolution PDF cards."</em></p>
+        <p><strong>Key Message:</strong> Zero cloud maintenance bills, 100% data ownership for the client, and enterprise-grade UI."</p>`
+      },
+      5: {
+        title: "Slide 5: The ROI & Value Proposition",
+        text: `<p><em>"When we pitch this to a 100-seat study hall, we show them that CardMaker saves over ₹51,000 every single year. They save ₹15,000 on plastic card printing, recover ₹36,000 in expired membership seat leakage, and reclaim 150+ hours of desk staff time."</em></p>
+        <p><strong>Call to Action:</strong> We offer a 14-day zero-risk live trial with a free custom-printed acrylic QR standee. Let's modernize your facility today!"</p>`
+      }
+    };
+
+    function updateSlide() {
+      // Update viewport images
+      const images = document.querySelectorAll('.slide-viewport img');
+      images.forEach(img => {
+        if (parseInt(img.getAttribute('data-slide')) === currentSlide) {
+          img.classList.add('active');
+        } else {
+          img.classList.remove('active');
+        }
+      });
+
+      // Update thumbnails
+      const thumbs = document.querySelectorAll('.thumb');
+      thumbs.forEach((th, idx) => {
+        if (idx + 1 === currentSlide) {
+          th.classList.add('active');
+          th.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        } else {
+          th.classList.remove('active');
+        }
+      });
+
+      // Update counter
+      document.getElementById('counter').innerText = `SLIDE ${currentSlide} OF ${totalSlides}`;
+
+      // Update speaker notes
+      document.getElementById('notesTitle').innerText = scripts[currentSlide].title;
+      document.getElementById('notesText').innerHTML = scripts[currentSlide].text;
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    function goToSlide(n) {
+      currentSlide = n;
+      updateSlide();
+    }
+
+    function toggleFullscreen() {
+      const elem = document.getElementById('viewport');
+      if (!document.fullscreenElement) {
+        elem.requestFullscreen().catch(err => {
+          alert(`Error attempting to enable fullscreen: ${err.message}`);
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
