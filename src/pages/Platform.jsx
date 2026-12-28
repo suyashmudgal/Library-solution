@@ -16,7 +16,7 @@ export default function Platform(){
     report('')
     try{
       const data=await api(path,body)
-      if(path==='owners'||path==='reset-password'){show(data);type('');copy(false);window.scrollTo(0,0)}
+      if(['invite','owners','reset-password'].includes(path)){show(data);type('');copy(false);window.scrollTo(0,0)}
       list(await api('owners'))
     }catch(err){report(err.message)}
     finally{setBusy(false)}
@@ -25,7 +25,16 @@ export default function Platform(){
     <small>RangZip · Platform admin</small>
     <h1>Owner accounts</h1>
     <p>Create a separate login for each organisation. Owners set their name and card design on first sign-in.</p>
-    {created?<div className="portal-box issued-login">
+    {created?.code?<div className="portal-box issued-login">
+      <strong>Private owner invitation</strong>
+      <p>Send this code to one owner only. It works once.</p>
+      <code style={{overflowWrap:'anywhere'}}>{created.code}</code>
+      <button className="cm-btn primary" onClick={async()=>{
+        try{await navigator.clipboard.writeText(login+'?signup\nInvite code: '+created.code);copy(true)}
+        catch{report('Copy the code above and open Create account from Admin login.')}
+      }}>{copied?'Copied':'Copy signup link and code'}</button>
+      <button className="cm-btn" onClick={()=>show(null)}>Done</button>
+    </div>:created?<div className="portal-box issued-login">
       <strong>Save these login details now</strong>
       <p>{login}</p><p>Username · {created.username}</p><p>Password · <code>{created.password}</code></p>
       <p>This password is displayed only once. Share it privately with this owner.</p>
@@ -35,7 +44,8 @@ export default function Platform(){
       }}><Copy size={16}/>{copied?'Copied':'Copy login details'}</button>
       <button className="cm-btn" onClick={()=>show(null)}>Done</button>
     </div>:<form className="portal-box cm-fields" onSubmit={e=>{e.preventDefault();update('owners',{username})}}>
-      <label>New owner username<input required autoComplete="off" autoCapitalize="none" minLength="3" maxLength="48" value={username} placeholder="e.g. central.reading" onChange={e=>type(e.target.value)}/></label>
+      <button type="button" className="cm-btn primary" disabled={busy} onClick={()=>update('invite',{})}>Invite owner to sign up</button>
+      <label>Or create a username for them<input required autoComplete="off" autoCapitalize="none" minLength="3" maxLength="48" value={username} placeholder="e.g. central.reading" onChange={e=>type(e.target.value)}/></label>
       <button className="cm-btn primary" disabled={busy}><UserPlus size={18}/> Create owner login</button>
     </form>}
     {error && <p role="alert">{error}</p>}
