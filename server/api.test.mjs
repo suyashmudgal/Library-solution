@@ -93,3 +93,26 @@ for(const engine of ['SQLite','Postgres'])test(engine+' workspaces, onboarding, 
   await guest('join?org='+second.id,{...form,seatNumber:'B12',fatherName:'Guardian'})
   assert.equal((await b('members'))[0].seatNumber,'B12')
 })
+import {respond} from './web.mjs'
+import handler from '../netlify/functions/cardmaker.mjs'
+
+test('public HTTPS function handles admission links and secure owner cookies',async t=>{
+  const app=createApi(':memory:')
+  t.after(()=>app.close())
+  const owner=await app.provision('sample')
+  const origin='https://demo.example.org'
+  const call=(path,body,headers={})=>respond(app,new Request(origin+'/api/'+path,{
+    headers:{origin,'Content-Type':'application/json',...headers},
+    method:body?'POST':'GET',body:body?JSON.stringify(body):undefined
+  }),'192.0.2.1')
+  const login=await call('login',owner)
+  const cookie=login.headers.get('set-cookie')
+  assert.match(cookie,/HttpOnly.*Secure/)
+  const design={brand:'Shop',pattern:'Wave',plan:'Monthly',color:'#123456'}
+  const saved=await call('design',design,{cookie:cookie.split(';')[0],'X-Workspace':owner.id})
+  assert.equal(saved.status,200)
+  assert.equal((await (await call('join?org='+owner.id)).json()).brand,'Shop')
+  assert.equal((await call('members')).status,401)
+  assert.equal((await call('login',owner,{origin:'https://another.example.org'})).status,403)
+  assert.equal(typeof handler,'function')
+})

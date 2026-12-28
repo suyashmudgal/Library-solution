@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 .cardmaker-private/
+.netlify/
+.env
+.env.*
+!.env.example
