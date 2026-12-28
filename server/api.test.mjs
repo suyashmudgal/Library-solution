@@ -58,7 +58,33 @@ for(const engine of ['SQLite','Postgres'])test(engine+' workspaces, onboarding, 
   const {version}=await a('session')
   assert.equal((await guest('join?org='+first.id)).brand,'First')
   const form={name:'Test Member',mobile:'9000000000',membershipPlan:'1 Month',paymentDate:'2026-10-10',joiningDate:'2026-10-10',feePaid:100}
+  const originalFetch=globalThis.fetch
+  const sent=[]
+  let failDelivery=true
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if(!String(url).startsWith('https://script.google.com/'))return originalFetch(url,options)
+    const data=JSON.parse(options.body)
+    if(data.row&&failDelivery)throw Error('offline')
+    if(data.row)sent.push(data)
+    return Response.json({ok:true,owner:data.owner,sheet:data.sheet})
+  })
+  const link={action:'connect',sheet:'s'.repeat(32),key:'a'.repeat(48),hook:'https://script.google.com/macros/s/'+'A'.repeat(40)+'/exec'}
+  await guest('sheets',null,401)
+  await a('sheets',{...link,hook:'https://example.org'},400)
+  await a('sheets',link)
+  await b('sheets',link,409)
+  await b('sheets',{...link,sheet:'b'.repeat(32)})
   const {ticket,memberId}=await guest('join?org='+first.id,{...form,account:second.id})
+  assert.equal((await a('sheets')).pending,1)
+  assert.equal((await b('sheets')).pending,0)
+  failDelivery=false
+  await a('sheets',{action:'retry'})
+  await a('sheets',{action:'retry'})
+  assert.equal(sent.length,1)
+  assert.equal(sent[0].owner,first.id)
+  assert.equal(sent[0].row[0],memberId)
+  assert.ok(!JSON.stringify(sent).includes(ticket))
+  assert.equal((await a('sheets',{action:'disconnect'})).sheet,null)
   await guest('join?org='+second.id,form,400)
   assert.equal((await a('members')).length,1)
   assert.equal((await b('members')).length,0)
@@ -110,6 +136,7 @@ for(const engine of ['SQLite','Postgres'])test(engine+' workspaces, onboarding, 
   await a('login',replacement)
   assert.equal((await a('members'))[0].memberId,memberId)
   await guest('join?org='+second.id,{...form,seatNumber:'B12',fatherName:'Guardian'})
+  assert.equal(sent[1].sheet,'b'.repeat(32))
   assert.equal((await b('members'))[0].seatNumber,'B12')
   await a('delete',{memberId})
   assert.equal((await a('members')).length,0)

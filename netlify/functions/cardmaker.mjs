@@ -27,7 +27,7 @@ export default async function handler(request,context){
       ready??=app.initialisePlatform(process.env.CM_INITIAL_PASSWORD)
       await ready
     }
-    return await respond(app,request,context.ip)
+    return await respond(app,request,context.ip,context.waitUntil?.bind(context))
   }catch(error){
     ready=undefined
     console.error('CardMaker startup failed',error.code||error.name)

@@ -29,5 +29,12 @@ export function createApi(file){
   const columns=db.prepare('PRAGMA table_info(accounts)').all().map(c=>c.name)
   if(!columns.includes('category'))db.exec("ALTER TABLE accounts ADD COLUMN category TEXT NOT NULL DEFAULT 'Unclassified'")
   if(!columns.includes('sold'))db.exec("ALTER TABLE accounts ADD COLUMN sold INTEGER NOT NULL DEFAULT 0")
+  for(const col of ['sheet_id','sheet_hook','sheet_key']){
+    if(!columns.includes(col))db.exec('ALTER TABLE accounts ADD COLUMN '+col+' TEXT')
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS one_sheet_owner ON accounts(sheet_id)')
+  if(!db.prepare('PRAGMA table_info(requests)').all().some(c=>c.name==='sheet_pending')){
+    db.exec('ALTER TABLE requests ADD COLUMN sheet_pending TEXT')
+  }
   return createHandler(db)
 }

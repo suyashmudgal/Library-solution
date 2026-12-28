@@ -1,5 +1,6 @@
 import {randomBytes,scrypt,timingSafeEqual,createHash} from 'node:crypto'
 import {promisify} from 'node:util'
+import {deliver,sendSheet,validHook} from './sheets.mjs'
 import {calculateValidTill,determineCardStatus} from '../src/utils/dateUtils.js'
 
 const random = (n=20)=>randomBytes(n).toString('hex')
@@ -128,7 +129,7 @@ export function createHandler(db){
       return true
     }
     if(route==='join'){
-      const org=await sql("SELECT id,design FROM accounts WHERE id=? AND role='owner' AND enabled=1").get(url.searchParams.get('org'))
+      const org=await sql("SELECT id,design,sheet_id FROM accounts WHERE id=? AND role='owner' AND enabled=1").get(url.searchParams.get('org'))
       check(org?.design,'This admission link is unavailable.',404)
       if(!post){
         const profile=JSON.parse(org.design)
@@ -138,7 +139,13 @@ export function createHandler(db){
       }
       limit('join'+req.socket.remoteAddress,40)
       const memberId='MEM'+random(5).toUpperCase(),ticket=random()
-      await sql('INSERT INTO requests(id,account,ticket,form) VALUES (?,?,?,?)').run(memberId,org.id,ticket,JSON.stringify(application(input,JSON.parse(org.design))))
+      const form=application(input,JSON.parse(org.design))
+      await sql('INSERT INTO requests(id,account,ticket,form,sheet_pending) VALUES (?,?,?,?,?)').run(memberId,org.id,ticket,JSON.stringify(form),org.sheet_id)
+      if(org.sheet_id){
+        const job=deliver(sql,org.id,memberId).catch(()=>false)
+        if(req.waitUntil)req.waitUntil(job)
+        else await job
+      }
       return {ticket,memberId}
     }
     if(route==='receipt'&&!post){
@@ -193,6 +200,30 @@ export function createHandler(db){
       return profile({...current,design:JSON.stringify(value)})
     }
     check(current.design,'Finish organisation setup first.',403)
+    if(route==='sheets'){
+      if(post){
+        if(input.action==='connect'){
+          check(validHook(input.hook)&&/^[\w-]{20,150}$/.test(input.sheet)&&/^[a-f0-9]{48}$/.test(input.key),'Check the Sheet and web app URLs.')
+          check(await sendSheet({id:current.id,sheet_hook:input.hook,sheet_id:input.sheet,sheet_key:input.key}),'Verification failed. Deploy the copied script as a web app and allow Anyone to access the app.',400)
+          try{
+            const saved=await sql('UPDATE accounts SET sheet_id=?,sheet_hook=?,sheet_key=? WHERE id=? AND sheet_id IS NULL').run(input.sheet,input.hook,input.key,current.id)
+            check(saved.changes,'Disconnect the current sheet first.',409)
+          }catch(err){
+            if(err.code==='23505'||err.message.includes('UNIQUE constraint'))check(false,'This sheet is already connected.',409)
+            throw err
+          }
+        }else if(input.action==='disconnect'){
+          await sql('UPDATE accounts SET sheet_id=NULL,sheet_hook=NULL,sheet_key=NULL WHERE id=?').run(current.id)
+          await sql('UPDATE requests SET sheet_pending=NULL WHERE account=? AND sheet_pending IS NOT NULL').run(current.id)
+        }else if(input.action==='retry'){
+          const pending=await sql('SELECT id FROM requests WHERE account=? AND sheet_pending IS NOT NULL ORDER BY rowid LIMIT 5').all(current.id)
+          await Promise.all(pending.map(r=>deliver(sql,current.id,r.id)))
+        }else check(false)
+      }
+      const link=await sql('SELECT sheet_id FROM accounts WHERE id=?').get(current.id)
+      const count=await sql('SELECT count(*) AS n FROM requests WHERE account=? AND sheet_pending=?').get(current.id,link.sheet_id)
+      return {sheet:link.sheet_id,pending:Number(count.n)}
+    }
     if(route==='members'&&!post){
       const refresh=url.searchParams.has('since') && db.listVersion
       const version=refresh ? await db.listVersion(current.id)+'-'+new Date().toDateString() : null
