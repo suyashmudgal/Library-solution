@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import {ArrowRight,ArrowUpRight,Menu,X,ScanLine,ClipboardCheck,IdCard,Plus,Mail} from 'lucide-react'
 import ThemeToggle from '../components/ThemeToggle'
@@ -23,14 +23,46 @@ function Brand(){
 }
 export default function Home(){
   const [open,menu]=useState(false)
-  const [index,choose]=useState(1)
+  const [index,setIndex]=useState(1)
+  const [raised,lift]=useState(false)
+  const gesture=useRef(null)
+  const moved=useRef(false)
+  function choose(n){
+    setIndex((n+presets.length)%presets.length)
+    lift(n===index?!raised:true)
+  }
+  function start(e){
+    if(!e.isPrimary||e.button!==0)return
+    moved.current=false
+    gesture.current={x:e.clientX,y:e.clientY,id:e.pointerId}
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  function drag(e){
+    const g=gesture.current
+    if(!g||e.pointerId!==g.id)return
+    const dx=e.clientX-g.x
+    if(!moved.current&&(Math.abs(dx)<7||Math.abs(dx)<Math.abs(e.clientY-g.y)))return
+    moved.current=true
+    const stage=e.currentTarget.parentElement
+    stage.classList.add('dragging')
+    stage.style.setProperty('--pull',Math.max(-100,Math.min(100,dx*.6))+'px')
+  }
+  function finish(e){
+    const g=gesture.current
+    if(!g||e.pointerId!==g.id)return
+    gesture.current=null
+    const stage=e.currentTarget.parentElement
+    stage.classList.remove('dragging')
+    stage.style.removeProperty('--pull')
+    const dx=e.clientX-g.x
+    if(e.type==='pointerup'&&moved.current&&Math.abs(dx)>34)choose(index-Math.sign(dx))
+  }
   const {hash}=useLocation()
   useEffect(()=>{
     if(hash) document.getElementById(hash.slice(1))?.scrollIntoView()
     else window.scrollTo(0,0)
   },[hash])
   const links=nav.map(([text,id])=><a key={id} href={'#'+id} onClick={()=>menu(false)}>{text}</a>)
-  const side=[(index+presets.length-1)%presets.length,(index+1)%presets.length]
   return <div className="cm" id="top" onKeyDown={e=>{if(e.key==='Escape')menu(false)}}>
     <header className="cm-header">
       <div className="cm-wrap cm-bar">
@@ -54,11 +86,27 @@ export default function Home(){
           <Link className="cm-btn" to="/status"><ScanLine size={18}/> Check status</Link>
         </div>
       </div>
-      <div className="cm-stage" key={index}>
-        {[side[0],side[1],index].map((n,i)=><button key={n} className={'cm-card pos'+i} aria-label={i===2?'Show next card':'Preview '+presets[n].brand} onClick={()=>choose(i===2?(index+1)%presets.length:n)}>
-          <Pass data={presets[n]}/>
-        </button>)}
+      <div className={'cm-stage'+(raised?' raised':'')} role="region" aria-label="Card designs" onKeyDown={e=>{
+        if(e.key==='Escape')lift(false)
+        if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+          e.preventDefault()
+          const next=(index+(e.key==='ArrowRight'?1:-1)+presets.length)%presets.length
+          choose(next)
+          e.currentTarget.children[next].focus({preventScroll:true})
+        }
+      }}>
+        {presets.map((data,n)=>{
+          const slot=(n-index+presets.length+2)%presets.length-2
+          return <button key={data.type} className="cm-card" data-slot={slot}
+            tabIndex={slot===0?0:-1} aria-hidden={Math.abs(slot)>1}
+            aria-label={data.brand+(slot===0?(raised?' · Lower card':' · Lift card'):' · Preview')}
+            onPointerDown={start} onPointerMove={drag} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
+            onClick={e=>{if(!e.detail||!moved.current)choose(n)}}>
+            <Pass data={data}/>
+          </button>
+        })}
       </div>
+      <p className="deck-hint" aria-live="polite">{presets[index].brand} · {index+1} / {presets.length} &nbsp; ↔ Swipe or drag</p>
       <div className="cm-industries cm-wrap" id="use-cases">
         {presets.map(({type,Icon},i)=><button key={type} aria-pressed={index===i} onClick={()=>choose(i)}><Icon size={19}/>{type}</button>)}
       </div>
