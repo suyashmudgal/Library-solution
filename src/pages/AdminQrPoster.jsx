@@ -10,7 +10,10 @@ import {useAccount} from '../services/workspace'
 
 export default function AdminQrPoster() {
   const owner=useAccount()
-  const QR_TARGET_URL=location.origin+'/join/'+owner.id
+  const publicSite=location.protocol==='https:' && location.hostname.includes('.') &&
+    !/^(localhost$|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.(local|localhost|internal)$/i.test(location.hostname)
+  const QR_TARGET_URL=publicSite ? location.origin+'/join/'+owner.id : ''
+  const [error,setError]=useState('')
   const {brand,Icon,logo}=selectedDesign();
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copied, setCopied] = useState(false);
@@ -19,24 +22,29 @@ export default function AdminQrPoster() {
   const posterRef = useRef(null);
 
   useEffect(() => {
+    if(!QR_TARGET_URL)return
+    let active=true
     async function generateQr() {
       try {
+        const response=await fetch('/api/join?org='+owner.id,{credentials:'omit',cache:'no-store'})
+        if(!response.ok || (await response.json()).brand!==brand)throw new Error('Admission form unavailable')
         const url = await QRCode.toDataURL(QR_TARGET_URL, {
           width: 800,
-          margin: 2,
+          margin: 4,
           errorCorrectionLevel: 'H', // High error tolerance (30%), optimal for printed paper
           color: {
             dark: '#0f172a',
             light: '#ffffff',
           },
         });
-        setQrDataUrl(url);
+        if(active)setQrDataUrl(url);
       } catch (err) {
-        console.error('Failed to generate QR code:', err);
+        if(active)setError(err.message);
       }
     }
     generateQr();
-  }, [QR_TARGET_URL]);
+    return ()=>{active=false}
+  }, [QR_TARGET_URL,owner.id,brand]);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(QR_TARGET_URL);
@@ -106,6 +114,13 @@ export default function AdminQrPoster() {
     window.print();
   };
 
+  if(!publicSite || error)return <section className="portal-narrow">
+    <small>{brand} · Admission QR</small>
+    <h1>{error?'Check the admission link':'Open the published site to print a QR'}</h1>
+    <p>{error?'The public form could not be verified. Reload this page before printing.':'This address works only on your computer. Open CardMaker on its public HTTPS domain so customers can scan the poster using mobile data or Wi-Fi.'}</p>
+    <Link className="portal-link" to={'/join/'+owner.id}>Preview admission form</Link>
+    <Link className="portal-link" to="/admin">Back to applications</Link>
+  </section>
   return <section className="cm-wrap poster-layout">
     <div className="no-print">
       <small>Admin workspace</small>
