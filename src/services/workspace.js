@@ -16,7 +16,7 @@ export async function api(path,body){
     headers:{'Content-Type':'application/json','X-Workspace':account?.id||''},
     body:body?JSON.stringify(body):undefined
   })
-  const data=await res.json()
+  const data=await res.json().catch(()=>{throw new Error('Service temporarily unavailable. Please retry.')})
   if(!res.ok){
     if(res.status===401 && path!=='login')setAccount(null)
     throw new Error(data.error)
@@ -30,17 +30,17 @@ export async function restoreAccount(){
 export async function loginAdmin(username,password){
   const user=await api('login',{username,password})
   setAccount(user)
-  localStorage.setItem('cm-session-changed',String(Date.now()))
+  try{localStorage.setItem('cm-session-changed',String(Date.now()))}catch{/* Private browsing */}
 }
 export async function logoutAdmin(){
   await api('logout',{})
   setAccount(null)
-  localStorage.setItem('cm-session-changed',String(Date.now()))
+  try{localStorage.setItem('cm-session-changed',String(Date.now()))}catch{/* Private browsing */}
 }
 export async function saveOrganisation(value){
   await api('design',value)
   await restoreAccount()
-  localStorage.setItem('cm-session-changed',String(Date.now()))
+  try{localStorage.setItem('cm-session-changed',String(Date.now()))}catch{/* Private browsing */}
 }
 window.addEventListener('storage',e=>{
   if(e.key==='cm-session-changed')window.location.reload()

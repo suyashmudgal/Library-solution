@@ -16,7 +16,7 @@ const Join = lazy(() => import('./pages/Join'));
 const ApplicationSubmitted = lazy(() => import('./pages/ApplicationSubmitted'));
 const Status = lazy(() => import('./pages/Status'));
 const Card = lazy(() => import('./pages/Card'));
-const Designer = lazy(() => import('./components/landing/Designer'));
+import Designer from './components/landing/Designer'
 const Admin = lazy(() => import('./pages/Admin'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const AdminQrPoster = lazy(() => import('./pages/AdminQrPoster'));
@@ -78,6 +78,6 @@ export default function App() {
   const user=useAccount()
   const [failed,fail]=useState(false)
   useEffect(()=>{restoreAccount().catch(()=>fail(true))},[])
-  if(user===undefined)return <div className="p-8">{failed?'Account server unavailable. Start the CardMaker server.':'Opening CardMaker…'}</div>
+  if(user===undefined)return <div className="p-8">{failed?<button onClick={()=>window.location.reload()}>Connection interrupted. Tap to retry.</button>:'Opening CardMaker…'}</div>
   return <ThemeProvider><Router><Shell /></Router></ThemeProvider>;
 }
