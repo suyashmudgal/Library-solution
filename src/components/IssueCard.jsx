@@ -16,7 +16,7 @@ export default function IssueCard({member,onClose,onApprove}){
   return <Modal isOpen title="Review and issue card" onClose={()=>{if(!busy)onClose()}}>
     <div className="issue-preview">
       <Pass data={selectedDesign()} member={member}/>
-      <p>Confirm the details. Your member can download this card as soon as you approve.</p>
+      <p>Check the details and confirm you received ₹{member.feePaid} offline. Approval unlocks the member’s card download.</p>
       {error && <p role="alert">{error}</p>}
       <div className="cm-actions">
         <button className="cm-btn" disabled={busy} onClick={onClose}>Cancel</button>
