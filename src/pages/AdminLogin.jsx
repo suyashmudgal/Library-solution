@@ -38,7 +38,7 @@ export default function AdminLogin() {
   }
   return <section className="cm-wrap login-layout">
     <div className="login-art">
-      <small>CardMaker for businesses</small>
+      <small>PassKite for businesses</small>
       <h1>Every membership<br/>starts here.</h1>
       <div><Pass data={{...blank,brand:'Your organisation'}}/></div>
     </div>

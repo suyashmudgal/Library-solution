@@ -10,7 +10,7 @@ export default function Header(){
   const privatePage=account && (pathname.startsWith('/admin')||pathname==='/platform')
   return <header className="cm-header no-print">
     <div className="cm-wrap cm-bar">
-      <Link className="cm-brand" to={privatePage?'/admin':'/'}><img width="36" alt="" src="/cardmaker.svg"/>CardMaker</Link>
+      <Link className="cm-brand" to={privatePage?'/admin':'/'}><img width="36" alt="" src="/passkite.svg"/>PassKite</Link>
       <div className="cm-tools">
         <ThemeToggle/>
         {privatePage?<button className="cm-login" onClick={()=>logoutAdmin()}>Sign out</button>:<Link className="cm-login" to={admin?'/admin':pathname==='/admin/login'?'/status':'/admin'}>

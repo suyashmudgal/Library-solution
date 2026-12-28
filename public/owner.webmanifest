@@ -1,7 +1,7 @@
 {
   "id": "/admin",
-  "name": "CardMaker for Owners",
-  "short_name": "CardMaker",
+  "name": "PassKite for Owners",
+  "short_name": "PassKite",
   "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
@@ -9,13 +9,13 @@
   "theme_color": "#050507",
   "icons": [
     {
-      "src": "/owner-192.png",
+      "src": "/passkite-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any maskable"
     },
     {
-      "src": "/owner-512.png",
+      "src": "/passkite-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any maskable"

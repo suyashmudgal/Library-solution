@@ -64,7 +64,7 @@ export default function AdminQrPoster() {
         backgroundColor: '#ffffff',
       });
       const link = document.createElement('a');
-      link.download = 'CardMaker-Registration-QR-Standee.png';
+      link.download = 'PassKite-Registration-QR-Standee.png';
       link.href = dataUrl;
       link.click();
     } catch (err) {
@@ -106,7 +106,7 @@ export default function AdminQrPoster() {
       const yOffset = (pageHeight - renderHeight) / 2;
 
       pdf.addImage(dataUrl, 'PNG', xOffset, yOffset, renderWidth, renderHeight);
-      pdf.save('CardMaker-Registration-QR-Standee.pdf');
+      pdf.save('PassKite-Registration-QR-Standee.pdf');
     } catch (err) {
       console.error('Failed to download PDF:', err);
     } finally {
@@ -121,7 +121,7 @@ export default function AdminQrPoster() {
   if(!publicSite || error)return <section className="portal-narrow">
     <small>{brand} · Admission QR</small>
     <h1>{error?'Check the admission link':'Open the published site to print a QR'}</h1>
-    <p>{error?'The public form could not be verified. Reload this page before printing.':'This address works only on your computer. Open CardMaker on its public HTTPS domain so customers can scan the poster using mobile data or Wi-Fi.'}</p>
+    <p>{error?'The public form could not be verified. Reload this page before printing.':'This address works only on your computer. Open PassKite on its public HTTPS domain so customers can scan the poster using mobile data or Wi-Fi.'}</p>
     <Link className="portal-link" to={'/join/'+owner.id}>Preview admission form</Link>
     <Link className="portal-link" to="/admin">Back to applications</Link>
   </section>
@@ -160,7 +160,7 @@ export default function AdminQrPoster() {
       <h2>Scan to apply</h2>
       {qrDataUrl?<img src={qrDataUrl} alt="Scan to open admission form" width="280"/>:<p>Preparing QR…</p>}
       <p>Fill in your details. Keep the application page open to download your card after approval.</p>
-      <b>CardMaker</b>
+      <b>PassKite</b>
     </div>
   </section>
 }

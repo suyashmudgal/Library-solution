@@ -67,7 +67,7 @@ export default function FeaturesSection() {
             Designed for seamless card administration
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
-            Every feature in CardMaker is built to simplify real-world membership operations and replace unnecessary manual overhead.
+            Every feature in PassKite is built to simplify real-world membership operations and replace unnecessary manual overhead.
           </p>
         </div>
 

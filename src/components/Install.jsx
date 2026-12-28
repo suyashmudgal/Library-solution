@@ -17,7 +17,7 @@ export default function Install(){
     <button type="button" className="install-action" onClick={install}><Smartphone size={18}/>Add to Home Screen</button>
     <Modal isOpen={help} onClose={()=>show(false)} title="Add to Home Screen" maxWidth="max-w-md">
       <div className="install-help">
-        <img src="/owner-192.png" width="60" alt=""/>
+        <img src="/passkite-192.png" width="60" alt=""/>
         <strong>Android · Chrome</strong>
         <p>Tap ⋮ → Add to Home screen → Install or Create shortcut.</p>
         <strong>iPhone · Safari</strong>
