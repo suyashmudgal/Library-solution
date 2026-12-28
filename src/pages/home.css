@@ -112,3 +112,17 @@ html:not(.dark) .cm-switch svg:first-child{color:#15161a}
 .cm-intro{padding-top:32px}.cm h1{font-size:min(6vw,72px);margin-top:15px}
 .cm-intro p{margin-top:16px}.cm-actions{margin-top:22px}.cm-stage{margin-top:40px;width:min(90%,880px)}
 }
+
+/* On phones the neighbours sit fully inside the screen below the main pass. */
+@media(max-width:760px){
+  .cm .cm-stage{width:min(92%,490px);aspect-ratio:1.13;margin:38px auto 0;--spread:56%}
+  .cm .cm-stage .cm-card{width:86%;left:7%;box-shadow:0 8px 18px #0003}
+  .cm .cm-stage .cm-card:is([data-slot="-1"],[data-slot="1"]){--zoom:.545;--angle:0deg;--y:81%;--offset:30%}
+  .cm .cm-stage .cm-card[data-slot="-1"]{--offset:-30%}
+  .cm .cm-stage.raised [data-slot="0"]{--zoom:1.04;--y:-7%}
+  .cm .cm-stage.dragging .cm-card:not([data-slot="0"]){--pull:0px}
+  .cm .deck-hint{margin:10px 0 0;font-size:12px}
+  .cm .cm-industries{padding:12px 0 30px;gap:0 16px}
+  .cm .cm-industries button{min-height:44px}
+  .cm .cm-header{padding-top:env(safe-area-inset-top,0px)}
+}

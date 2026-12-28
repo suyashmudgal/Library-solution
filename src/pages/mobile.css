@@ -104,3 +104,14 @@
  .portal .owner-queue .queue-controls{grid-template-columns:minmax(0,1fr) 102px}
  .portal .owner-queue input{padding-right:4px}
 }
+
+@media(max-width:760px){
+  .portal .admin-view{width:100%;min-width:0;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+  .portal .admin-view>.grid>div{min-width:0;overflow-wrap:anywhere}
+  .portal .admin-view>.grid>div .uppercase{font-size:clamp(10px,2.8vw,12px);line-height:1.4;letter-spacing:.02em}
+  .portal .admin-view>.grid>div .text-3xl{font-size:clamp(22px,6vw,28px)}
+  .portal .owner-top h1{flex:1;min-width:0}
+  .portal .owner-more{flex-shrink:0}
+  .portal .owner-request .request-actions{grid-auto-rows:minmax(46px,auto)}
+  .portal .owner-nav{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+}
