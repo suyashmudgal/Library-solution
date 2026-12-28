@@ -1,4 +1,5 @@
 import pg from 'pg'
+import ca from '../../server/supabase-ca.mjs'
 import {postgresApi} from '../../server/postgres.mjs'
 import {respond} from '../../server/web.mjs'
 
@@ -12,7 +13,7 @@ function connect(){
   }
   url.search=''
   return postgresApi(new pg.Pool({
-    connectionString:url.href,ssl:{rejectUnauthorized:true},
+    connectionString:url.href,ssl:{ca,rejectUnauthorized:true},
     max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:8000
   }))
 }
