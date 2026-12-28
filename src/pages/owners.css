@@ -66,3 +66,8 @@
   .cm .cm-brand img{width:32px;height:32px}
   .cm .cm-brand .membit-type{width:82px;height:20px}
 }
+.portal .sheet-settings{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.portal .sheet-settings textarea{width:100%;height:120px;font:12px monospace}
+.portal .sheet-settings summary{cursor:pointer}
+.portal .sheet-settings [role=alert]{color:var(--accent)}
+.portal .sheets-trigger{width:100%;margin-bottom:16px}

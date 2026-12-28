@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import {useAccount} from '../services/workspace';
 import Install from '../components/Install';
+import Sheets from '../components/Sheets';
 import {
   logoutAdmin, isAdminAuthenticated,
   getAllMemberships,
@@ -385,6 +386,7 @@ export default function Admin() {
           <FileSpreadsheet size={18}/> Excel sheet
         </button>
       </div>
+      <Sheets owner={owner}/>
       <Modal isOpen={sheet} title="Download Excel sheet" subtitle={owner.design.brand} onClose={()=>setSheet(false)}>
         <div className="grid gap-3">
           <p>Includes mobile numbers and payment details. Keep the downloaded file private.</p>
