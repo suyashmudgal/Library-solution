@@ -3,14 +3,14 @@ import StatusBadge from './StatusBadge';
 import Button from './Button';
 import { formatDate } from '../utils/dateUtils';
 import { formatCurrency } from '../utils/cardUtils';
-import { Check, X, Eye, ExternalLink, Phone, Armchair } from 'lucide-react';
+import { Trash2, Check, X, Eye, ExternalLink, Phone, Armchair } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function RequestCard({
   member,
   onViewDetails,
   onApprove,
-  onReject,
+  onReject, onDelete,
   isProcessing = false,
 }) {
   const isPending = member.status === 'PENDING';
@@ -100,7 +100,8 @@ export default function RequestCard({
           </>
         )}
 
-        {isApproved && (
+        <button type="button" aria-label={"Delete "+member.name} title="Delete member" disabled={isProcessing} onClick={()=>onDelete(member.memberId)} className="p-2 text-rose-500 hover:bg-rose-500/10 rounded-lg"><Trash2 size={17}/></button>
+                    {isApproved && (
           <Link to={`/card/${member.memberId}`} className="cm-btn primary flex-1">
             <ExternalLink size={16}/> View card
           </Link>

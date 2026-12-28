@@ -104,6 +104,10 @@ for(const engine of ['SQLite','Postgres'])test(engine+' workspaces, onboarding, 
   assert.equal((await a('members'))[0].memberId,memberId)
   await guest('join?org='+second.id,{...form,seatNumber:'B12',fatherName:'Guardian'})
   assert.equal((await b('members'))[0].seatNumber,'B12')
+  await a('delete',{memberId})
+  assert.equal((await a('members')).length,0)
+  await guest('receipt?key='+ticket,null,404)
+  assert.equal((await b('members')).length,1)
 })
 import {respond} from './web.mjs'
 import handler from '../netlify/functions/cardmaker.mjs'

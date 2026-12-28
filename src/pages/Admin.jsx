@@ -147,10 +147,10 @@ export default function Admin() {
   };
 
   const handleDelete = async (memberId) => {
-    if (!window.confirm(`Are you sure you want to remove member ${memberId}?`)) return;
+    if (!window.confirm(`Permanently delete ${members.find(m=>m.memberId===memberId)?.name} and revoke online access to card ${memberId}?`)) return;
     setProcessingId(memberId);
     try {
-      await deleteMembership(memberId);
+      await deleteMembership(memberId);listVersion.current='';
       setMembers((prev) => prev.filter((m) => m.memberId !== memberId));
       if (selectedMember && selectedMember.memberId === memberId) {
         setSelectedMember(null);
@@ -432,7 +432,7 @@ export default function Admin() {
                 members={filteredMembers}
                 onViewDetails={(m) => setSelectedMember(m)}
                 onApprove={handleApprove}
-                onReject={handleReject}
+                onReject={handleReject} onDelete={handleDelete}
                 isProcessing={Boolean(processingId)}
               />
             </div>
@@ -445,7 +445,7 @@ export default function Admin() {
                   member={m}
                   onViewDetails={(item) => setSelectedMember(item)}
                   onApprove={handleApprove}
-                  onReject={handleReject}
+                  onReject={handleReject} onDelete={handleDelete}
                   isProcessing={processingId === m.memberId}
                 />
               ))}
