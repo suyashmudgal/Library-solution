@@ -79,6 +79,23 @@ export function createHandler(db){
     const current=token && await sql('SELECT a.* FROM sessions s JOIN accounts a ON a.id=s.account WHERE token=? AND expires>? AND enabled=1').get(digest(token),Date.now())
     const cookie=(value,age)=>res.setHeader('Set-Cookie','cm_owner='+value+'; HttpOnly; Path=/api; SameSite=Strict; Max-Age='+age+(req.socket.encrypted||process.env.CM_HTTPS==='1'?'; Secure':''))
     if(route==='session'&&!post)return profile(current)
+    if(route==='signup'&&post){
+      limit('signup'+req.socket.remoteAddress,10)
+      const invite='invite-'+digest(field(input.code,64)).slice(0,40)
+      const username=field(input.username,48).toLowerCase()
+      const password=field(input.password,160)
+      check(/^[a-z0-9][a-z0-9._@-]{2,47}$/.test(username)&&!username.startsWith('invite-'),'Choose a valid username of 3–48 characters.')
+      check(password.length>=12,'Use a password of at least 12 characters.')
+      const salt=random(),hash=await derive(password,salt,64)
+      try{
+        const result=await sql("UPDATE accounts SET username=?,salt=?,password=? WHERE username=? AND enabled=1 AND role='owner' AND design IS NULL").run(username,salt,hash,invite)
+        check(result.changes,'Invite is invalid, paused or already used.',403)
+      }catch(error){
+        if(error.code==='23505'||error.message.includes('UNIQUE constraint'))check(false,'Username already in use.',409)
+        throw error
+      }
+      return true
+    }
     if(route==='login'&&post){
       limit('login'+req.socket.remoteAddress,20)
       const user=await sql('SELECT * FROM accounts WHERE username=? AND enabled=1').get(field(input.username,48).toLowerCase())
@@ -110,6 +127,11 @@ export function createHandler(db){
     check(current,'Please sign in again.',401)
     check(req.headers['x-workspace']===current.id,'Account changed. Please reload.',401)
     if(current.role==='platform'){
+      if(route==='invite'&&post){
+        const code=random(16)
+        const owner=await provision('invite-'+digest(code).slice(0,40))
+        return {code,username:owner.username}
+      }
       if(route==='owners'&&post)return provision(input.username)
       if(route==='owners')return (await sql("SELECT id,username,enabled,design FROM accounts WHERE role='owner' ORDER BY rowid DESC").all()).map(({design,...owner})=>({...owner,brand:JSON.parse(design)?.brand}))
       if(route==='reset-password'&&post){
