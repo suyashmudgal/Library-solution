@@ -88,7 +88,8 @@ export function createHandler(db){
       check(input && typeof input==='object')
     }
     const token=req.headers.cookie?.match(/(?:^|; *)cm_owner=([a-f0-9]+)/)?.[1]||''
-    const current=token && await sql('SELECT a.* FROM sessions s JOIN accounts a ON a.id=s.account WHERE token=? AND expires>? AND enabled=1').get(digest(token),Date.now())
+    const needsAccount=token&&!['join','receipt','login','signup','logout'].includes(route)
+    const current=needsAccount && await sql('SELECT a.id,a.username,a.role,a.design FROM sessions s JOIN accounts a ON a.id=s.account WHERE token=? AND expires>? AND enabled=1').get(digest(token),Date.now())
     const cookie=(value,age)=>res.setHeader('Set-Cookie','cm_owner='+value+'; HttpOnly; Path=/api; SameSite=Strict; Max-Age='+age+(req.socket.encrypted||process.env.CM_HTTPS==='1'?'; Secure':''))
     if(route==='session'&&!post)return profile(current)
     if(route==='signup'&&post){
@@ -189,7 +190,7 @@ export function createHandler(db){
     if(route==='design'&&post){
       const value=design(input)
       await sql('UPDATE accounts SET design=? WHERE id=?').run(JSON.stringify(value),current.id)
-      return value
+      return profile({...current,design:JSON.stringify(value)})
     }
     check(current.design,'Finish organisation setup first.',403)
     if(route==='members'&&!post){
@@ -205,14 +206,16 @@ export function createHandler(db){
     const find=async()=>member(await sql('SELECT * FROM requests WHERE account=? AND id=?').get(current.id,id))
     if(route==='member'&&!post)return find()
     if(post && ['approve','reject','delete'].includes(route)){
-      await find()
       if(route==='delete'){
-        await sql('DELETE FROM requests WHERE account=? AND id=?').run(current.id,id)
+        const result=await sql('DELETE FROM requests WHERE account=? AND id=?').run(current.id,id)
+        check(result.changes,'Application not found',404)
         return true
       }
-      if(route==='approve')check(input.version===digest(current.design),'Your design changed. Refresh before approval.',409)
-      await sql('UPDATE requests SET status=?,issued=? WHERE account=? AND id=?').run(route==='approve'?'APPROVED':'REJECTED',route==='approve'?current.design:null,current.id,id)
-      return find()
+      if(route==='approve'&&input.version!==digest(current.design)){
+        await find()
+        check(false,'Your design changed. Refresh before approval.',409)
+      }
+      return member(await sql('UPDATE requests SET status=?,issued=? WHERE account=? AND id=? RETURNING *').get(route==='approve'?'APPROVED':'REJECTED',route==='approve'?current.design:null,current.id,id))
     }
     check(false,'Unknown request',404)
   }

@@ -39,8 +39,9 @@ export async function logoutAdmin(){
   try{localStorage.setItem('cm-session-changed',String(Date.now()))}catch{/* Private browsing */}
 }
 export async function saveOrganisation(value){
-  await api('design',value)
-  await restoreAccount()
+  const saved=await api('design',value)
+  if(saved?.role==='owner')setAccount(saved)
+  else await restoreAccount()
   try{localStorage.setItem('cm-session-changed',String(Date.now()))}catch{/* Private browsing */}
 }
 window.addEventListener('storage',e=>{

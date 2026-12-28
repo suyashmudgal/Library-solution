@@ -12,17 +12,21 @@ function connect(){
     throw new Error('Expected Supabase pooler')
   }
   url.search=''
-  return postgresApi(new pg.Pool({
+  const pool=new pg.Pool({
     connectionString:url.href,ssl:{ca,rejectUnauthorized:true},
-    max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:8000
-  }))
+    max:2,idleTimeoutMillis:60000,connectionTimeoutMillis:8000
+  })
+  pool.on('error',error=>console.warn('Idle database connection closed',error.code))
+  return postgresApi(pool)
 }
 
 export default async function handler(request,context){
   try{
     app??=connect()
-    ready??=app.initialisePlatform(process.env.CM_INITIAL_PASSWORD)
-    await ready
+    if(process.env.CM_INITIAL_PASSWORD){
+      ready??=app.initialisePlatform(process.env.CM_INITIAL_PASSWORD)
+      await ready
+    }
     return await respond(app,request,context.ip)
   }catch(error){
     ready=undefined
