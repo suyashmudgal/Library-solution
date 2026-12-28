@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Navigate, useLocation, Link } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, Link } from 'react-router-dom';
 import {ArrowRight, Eye, EyeOff, LockKeyhole} from 'lucide-react'
 import {Pass} from '../components/landing/Pass'
 import {blank} from '../components/landing/design'
@@ -10,6 +10,7 @@ export default function AdminLogin() {
   const [show,reveal] = useState(false);
   const account=useAccount();
   const location = useLocation();
+  const navigate=useNavigate()
   const [signup,setSignup]=useState(new URLSearchParams(location.search).has('signup'))
   const [code,setCode]=useState(()=>new URLSearchParams(location.hash.slice(1)).get('invite')||'')
   const [username, setUsername] = useState('');
@@ -27,6 +28,7 @@ export default function AdminLogin() {
     try{
       if(signup){
         await api('signup',{username,password,code})
+        navigate('/admin/login',{replace:true})
         setSignup(false)
         setCode('')
       }
