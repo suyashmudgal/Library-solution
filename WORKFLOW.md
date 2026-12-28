@@ -34,3 +34,15 @@ flowchart TD
 ```
 
 The member should keep the private code or original link. Anyone with it can access that individual status and approved card. Member IDs alone do not enable anonymous lookups. Payment is manually reviewed. Changing a design affects future approvals.
+
+## Public shop QR
+
+Use a separate Supabase PostgreSQL project for the live service. Apply server/schema.sql once from the database owner account. Keep the cardmaker schema private. Never expose database credentials through VITE_ variables, commits or the QR. Local accounts and demo submissions stay on this machine.
+
+The Netlify function serves /api/* and the static build serves /join/<owner-id> and the owner workspace. Configure CM_DATABASE_URL as a production secret with a TLS Supabase transaction pooler URI. Use a dedicated database login restricted to the CardMaker tables. For first boot set CM_INITIAL_PASSWORD to a unique private password of 20 to 160 characters. Sign in as rangzip and remove the bootstrap variable after verifying the account. Existing platform passwords are preserved.
+
+Keep production releases separate from routine pushes to main to conserve monthly deploy credits. Check the free plan usage dashboards and keep private backups. Run npm test and npm run build before release.
+
+1. Create a live owner account and complete the card design on the stable production domain.
+2. Open Admission QR and scan over mobile data. Check the organisation name, submit a test request, approve it and download the PDF from the original receipt.
+3. Print only after this check. Keep the owner ID and domain stable. Replace posters containing localhost or an old domain. Anyone holding a receipt link can view that member's card, so share only the admission link publicly.
