@@ -39,21 +39,41 @@
   #printable-qr-poster, #printable-qr-poster * {
     visibility: visible;
   }
+  @page membership {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  body:has(#printable-card) {
+    page: membership;
+  }
+  body:has(#printable-card) :is(#root,.portal,main,.request,.portal-box) {
+    display: block !important;
+    position: static !important;
+    transform: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body:has(#printable-card) :is(header,footer,nav,.no-print) {display:none !important}
   #printable-card {
     position: absolute !important;
     left: 50% !important;
-    top: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    width: 560px !important;
-    max-width: 560px !important;
+    top: 12mm !important;
+    transform: translateX(-50%) !important;
+    width: 85.6mm !important;
+    max-width: none !important;
+    height: 53.98mm !important;
+    outline: 0.12mm dashed #aaa;
     box-shadow: none !important;
-    border: 2px solid #ea580c !important;
+    border: 0 !important;
     margin: 0 !important;
     page-break-inside: avoid !important;
     background-color: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+  #printable-card > svg {width:100% !important;height:100% !important}
   #printable-qr-poster {
     position: absolute !important;
     left: 50% !important;

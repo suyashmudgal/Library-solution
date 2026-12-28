@@ -113,6 +113,7 @@ function Request({memberId,showReceipt}){
             <button className="cm-btn" onClick={()=>window.print()}><Printer size={17}/> Print</button>
             <button className="cm-btn" onClick={share}><Share2 size={17}/> Share</button>
           </div>
+          <p className="no-print">Print on A4 at 100% (Actual size). Trim to the marks for an 85.6 × 53.98 mm card.</p>
           <p role="status">{message}</p>
         </>}
       </div>
@@ -123,4 +124,3 @@ function Request({memberId,showReceipt}){
     </div>
   </section>
 }
-

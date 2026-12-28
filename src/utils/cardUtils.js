@@ -41,25 +41,24 @@ export async function downloadCardAsPdf(element, memberId = 'MEMBER') {
     context.fillRect(0,0,canvas.width,canvas.height);
     context.drawImage(image,0,0);
     const dataUrl = canvas.toDataURL('image/png');
-    const aspect = canvas.height / canvas.width;
-
-    // 3. ID-1 Standard Landscape Card Size: 85.6mm width
-    const pdfWidth = 85.6;
-    const pdfHeight = Number((pdfWidth * aspect).toFixed(2));
-
-    // 4. Initialize single-page PDF exactly matching card dimensions
+    // A full sheet prevents "fit to paper" from enlarging a wallet-size PDF.
+    const width = 85.6, height = 53.98;
     const pdf = new jsPDF({
-      orientation: 'landscape',
+      orientation: 'portrait',
       unit: 'mm',
-      format: [pdfWidth, pdfHeight],
+      format: 'a4',
       compress: true,
     });
-
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-
-    // 5. Place in-memory image onto PDF page
-    pdf.addImage(dataUrl, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+    pdf.viewerPreferences({PrintScaling:'None'});
+    const x = (pdf.internal.pageSize.getWidth() - width) / 2, y = 24;
+    pdf.addImage(dataUrl, 'PNG', x, y, width, height, undefined, 'FAST');
+    pdf.setDrawColor(110);
+    pdf.setLineWidth(0.15);
+    for (const dx of [-1,1]) for (const dy of [-1,1]) {
+      const cx=x+(dx>0?width:0), cy=y+(dy>0?height:0);
+      pdf.line(cx+dx,cy,cx+4*dx,cy);
+      pdf.line(cx,cy+dy,cx,cy+4*dy);
+    }
 
     // 6. Format exact expected filename: CardMaker-Membership-[MEMBER_ID].pdf
     const cleanId = String(memberId || 'MEMBER').replace(/[^a-zA-Z0-9-_]/g, '');
