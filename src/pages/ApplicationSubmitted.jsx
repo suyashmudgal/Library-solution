@@ -8,10 +8,10 @@ import MembershipCard from '../components/MembershipCard'
 export default function ApplicationSubmitted({id}){
   const [query]=useSearchParams()
   const memberId=id || query.get('memberId')
-  return <Request key={memberId} memberId={memberId}/>
+  return <Request key={memberId} memberId={memberId} showReceipt={!id?.startsWith('MEM')}/>
 }
 
-function Request({memberId}){
+function Request({memberId,showReceipt}){
   const [member,setMember]=useState(null)
   const [error,setError]=useState('')
   const [message,notify]=useState('')
@@ -91,12 +91,20 @@ function Request({memberId}){
       {!memberId && <p>Enter your private code on the status page.</p>}
     </div>
     {member && <>
-      {!id && <div className="receipt-note no-print"><strong>Keep your private application code</strong><p>{member.ticket}</p></div>}
+      {showReceipt && !approved && <div className="receipt-note no-print">
+        <strong>Application received · Save your private code</strong>
+        <p style={{overflowWrap:'anywhere'}}>{member.ticket}</p>
+        <button className="cm-btn" onClick={async()=>{
+          try{await navigator.clipboard.writeText(location.href);notify('Private status link copied.')}
+          catch{notify('Bookmark this page to check your status later.')}
+        }}>Copy status link</button>
+        <p role="status">{message}</p>
+      </div>}
       <div className="progress-steps no-print"><b>01 &nbsp; Details</b><b>02 &nbsp; Review</b>{approved?<b>03 &nbsp; Card</b>:<span>03 &nbsp; Card</span>}</div>
       <div className="portal-box">
         <div className="decision no-print">
           <Icon size={26}/>
-          <div><strong>{member.name}</strong><p>{approved?'Approved · Your digital membership card is available below.':rejected?'Contact reception to check your details before applying again.':'Your application is with the admin. This page checks automatically and will show your download here.'}</p></div>
+          <div><strong>{member.name}</strong><p>{approved?'Approved · Your digital membership card is available below.':rejected?'Contact reception to check your details before applying again.':'Complete payment offline at reception. This page updates automatically and shows Download PDF after approval.'}</p></div>
         </div>
         {approved && <>
           <MembershipCard member={member} ref={card}/>
@@ -115,3 +123,4 @@ function Request({memberId}){
     </div>
   </section>
 }
+
