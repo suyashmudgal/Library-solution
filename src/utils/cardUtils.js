@@ -12,7 +12,7 @@ export function generateMemberId() {
 /**
  * Generates and downloads a real PDF of the membership card
  * Using jsPDF with an in-memory high-res render of the DOM element
- * Output: PassKite-Membership-[MEMBER_ID].pdf
+ * Output: Membit-Membership-[MEMBER_ID].pdf
  * 
  * @param {HTMLElement} element - The DOM element containing the card
  * @param {string} memberId - Real member ID
@@ -60,9 +60,9 @@ export async function downloadCardAsPdf(element, memberId = 'MEMBER') {
       pdf.line(cx,cy+dy,cx,cy+4*dy);
     }
 
-    // 6. Format exact expected filename: PassKite-Membership-[MEMBER_ID].pdf
+    // 6. Format exact expected filename: Membit-Membership-[MEMBER_ID].pdf
     const cleanId = String(memberId || 'MEMBER').replace(/[^a-zA-Z0-9-_]/g, '');
-    const fileName = `PassKite-Membership-${cleanId}.pdf`;
+    const fileName = `Membit-Membership-${cleanId}.pdf`;
 
     // 7. Explicit PDF Blob download mechanism to guarantee correct extension and no UUID names
     const pdfBlob = pdf.output('blob');

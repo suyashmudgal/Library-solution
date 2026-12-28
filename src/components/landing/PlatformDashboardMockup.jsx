@@ -58,7 +58,7 @@ export default function PlatformDashboardMockup() {
             <div className="h-3 w-[1px] bg-slate-700 mx-1" />
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
               <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
-              <span>PassKite Control Center</span>
+              <span>Membit Control Center</span>
             </div>
           </div>
 
@@ -106,7 +106,7 @@ export default function PlatformDashboardMockup() {
             </div>
           </div>
 
-          {/* Central Showcase: Generic PassKite Pass + Member Stream */}
+          {/* Central Showcase: Generic Membit Pass + Member Stream */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
             
             {/* Generic High-Tech Digital Pass Preview (Left 6 cols) */}
@@ -125,7 +125,7 @@ export default function PlatformDashboardMockup() {
                     </div>
                     <div>
                       <span className="block text-xs font-black tracking-tight text-white">
-                        PassKite Pass
+                        Membit Pass
                       </span>
                       <span className="block text-[8px] font-bold text-emerald-400 uppercase tracking-widest">
                         Digital Membership

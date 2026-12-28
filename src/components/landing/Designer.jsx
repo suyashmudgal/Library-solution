@@ -93,7 +93,7 @@ export default function Designer({setup=false}){
     const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(sample)],{type:'image/svg+xml'}))
     const link=document.createElement('a')
     link.href=url
-    link.download='PassKite-sample.svg'
+    link.download='Membit-sample.svg'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(url),10000)
     notify('Sample SVG prepared.')

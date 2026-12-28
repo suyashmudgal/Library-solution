@@ -1,6 +1,6 @@
 {
   "id": "/demo/admin",
-  "name": "PassKite Demo",
+  "name": "Membit Demo",
   "short_name": "CM Demo",
   "start_url": "/demo/admin",
   "scope": "/demo/",
@@ -9,13 +9,13 @@
   "theme_color": "#050507",
   "icons": [
     {
-      "src": "/passkite-192.png",
+      "src": "/membit-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any maskable"
     },
     {
-      "src": "/passkite-512.png",
+      "src": "/membit-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any maskable"

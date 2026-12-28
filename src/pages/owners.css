@@ -55,3 +55,14 @@
 .business-hub .org-row>div:first-child{flex:1}
 .business-hub .org-row p{font-size:13px}
 @media(max-width:850px){.biz-grid{grid-template-columns:repeat(2,1fr)}.business-hub .org-row{flex-direction:column;align-items:stretch}.biz-control{margin:0}.biz-grid>div{padding:14px}}
+
+/* Scalable lettering uses the active theme foreground. */
+.cm .cm-brand{gap:5px;flex-shrink:0}
+.cm .cm-brand img{width:39px;height:39px}
+@supports (mask-image:url('/membit-type.svg')) {
+  .membit-type{display:inline-block;width:100px;height:24px;background:currentColor;mask:url('/membit-type.svg') center/contain no-repeat;overflow:hidden;text-indent:-999px}
+}
+@media(max-width:600px){
+  .cm .cm-brand img{width:32px;height:32px}
+  .cm .cm-brand .membit-type{width:82px;height:20px}
+}

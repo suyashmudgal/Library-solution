@@ -19,7 +19,7 @@ const faq=[
 ]
 const email='rangzipstudio@gmail.com'
 function Brand(){
-  return <a className="cm-brand" href="#top"><img src="/passkite.svg" alt="" width="37"/>PassKite</a>
+  return <a className="cm-brand" href="#top"><img src="/membit.svg" alt="" width="37"/><span className="membit-type">Membit</span></a>
 }
 export default function Home(){
   const [open,menu]=useState(false)
@@ -77,7 +77,7 @@ export default function Home(){
       <div>{faq.map(([q,a])=><details key={q}><summary>{q}<Plus size={19}/></summary><p>{a}</p></details>)}</div>
     </section>
     <footer><div className="cm-wrap">
-      <div className="cm-contact"><h2>Bring PassKite to your business.</h2><a className="cm-btn primary" href={'mailto:'+email}><Mail size={17}/>{email}</a></div>
+      <div className="cm-contact"><h2>Bring Membit to your business.</h2><a className="cm-btn primary" href={'mailto:'+email}><Mail size={17}/>{email}</a></div>
       <div className="cm-bottom"><Brand/><Link to="/status">Check status</Link><Link to="/admin">Admin login</Link>
       <div>Created by the team at <img loading="lazy" decoding="async" fetchPriority="low" src="/rangzip.png" width="42" height="42" alt=""/> <strong>RangZip</strong></div></div>
     </div></footer>

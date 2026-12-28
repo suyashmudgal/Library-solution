@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <title>Membit</title>
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#bea6ff"/><stop offset=".55" stop-color="#9866ff"/><stop offset="1" stop-color="#6432ed"/></linearGradient>
+    <linearGradient id="b" x2="0" y2="1"><stop stop-color="#5421c9"/><stop offset="1" stop-color="#9563ff"/></linearGradient>
+  </defs>
+  <path fill="url(#b)" d="M5 22Q5 16 11 16H23L41 39L58 16H69Q75 16 75 22V61Q75 67 69 67H57V39L45 55Q40 61 35 55L23 39V61Q23 67 17 67H5Z"/>
+  <path fill="url(#a)" d="M5 67V20Q5 13 12 13H20Q24 13 27 17L45 41L35 55L23 39V61Q23 67 17 67Z"/>
+  <path fill="url(#a)" d="M32 51L54 17Q57 13 61 13H68Q75 13 75 20V61Q75 67 69 67H57V39L45 56Q40 62 35 55Z"/>
+  <path fill="#4522b4" opacity=".7" d="M32 51L40 39L36 33L29 47Z"/>
+</svg>
+

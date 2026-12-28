@@ -54,7 +54,7 @@ export default function CtaSection() {
         {/* Security badge */}
         <div className="mt-12 flex items-center justify-center gap-2 text-xs text-slate-400">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>Official PassKite Platform • Verified by Desk Administrator</span>
+          <span>Official Membit Platform • Verified by Desk Administrator</span>
         </div>
       </div>
     </section>

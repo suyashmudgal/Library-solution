@@ -33,7 +33,7 @@ export default function HowItWorksSection() {
             Simple 3-Step Flow
           </span>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-3">
-            How PassKite Works
+            How Membit Works
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
             From registration to verified digital card delivery in minutes — frictionless for both members and administrators.

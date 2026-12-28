@@ -59,7 +59,7 @@ export default function UseCasesSection() {
             Built for organizations of all kinds
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
-            Whether you run a quiet reading room, an active gym, or a bustling educational academy, PassKite scales to fit your membership workflow.
+            Whether you run a quiet reading room, an active gym, or a bustling educational academy, Membit scales to fit your membership workflow.
           </p>
         </div>
 

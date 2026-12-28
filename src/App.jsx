@@ -33,7 +33,7 @@ function Shell() {
   },[needsSession,user])
   const home = pathname === '/';
   useEffect(() => { if (!home) window.scrollTo(0,0) }, [pathname,home]);
-  if(needsSession&&user===undefined)return <div className="p-8" role="status">{failed?<button onClick={()=>window.location.reload()}>Connection interrupted. Tap to retry.</button>:'Opening PassKite…'}</div>
+  if(needsSession&&user===undefined)return <div className="p-8" role="status">{failed?<button onClick={()=>window.location.reload()}>Connection interrupted. Tap to retry.</button>:'Opening Membit…'}</div>
   return (
         <div className={home ? "" : "cm portal"}>
           {!home && <Header />}
