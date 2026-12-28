@@ -55,12 +55,15 @@ export default function Admin() {
     }
   }, [navigate]);
 
+  const listVersion=React.useRef('')
   const loadMembers = async (forceRefresh = false) => {
     try {
 
-      const data = await getAllMemberships({ forceRefresh });
+      const data = await getAllMemberships(forceRefresh?'':listVersion.current);
       setErrorBanner('');
-      setMembers(data);
+      listVersion.current=data.version||'';
+      if (Array.isArray(data)) setMembers(data);
+      else if(data.members) setMembers(data.members);
       return true;
     } catch (err) {
       console.error('Failed to load memberships:', err);
@@ -79,7 +82,7 @@ export default function Admin() {
     });
 
     const timer = setInterval(() => {
-      if (!document.hidden && !document.querySelector('[role="dialog"]')) loadMembers(true);
+      if (!document.hidden && !document.querySelector('[role="dialog"]')) loadMembers(false);
     }, 30000);
     return () => {
       clearTimeout(initialFetch);
@@ -104,6 +107,7 @@ export default function Admin() {
     setProcessingId(memberId);
     try {
       const updated = await approveMembership(memberId);
+      listVersion.current='';
       setMembers((prev) =>
         prev.map((m) => (m.memberId === memberId ? { ...m, ...updated, status: 'APPROVED', cardStatus: updated.cardStatus === 'EXPIRED' ? 'EXPIRED' : 'ACTIVE' } : m))
       );
@@ -126,6 +130,7 @@ export default function Admin() {
     setProcessingId(memberId);
     try {
       const updated = await rejectMembership(memberId);
+      listVersion.current='';
       setMembers((prev) =>
         prev.map((m) => (m.memberId === memberId ? { ...m, ...updated, status: 'REJECTED', cardStatus: 'NOT_READY' } : m))
       );

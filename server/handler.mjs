@@ -137,7 +137,14 @@ export function createHandler(db){
       return value
     }
     check(current.design,'Finish organisation setup first.',403)
-    if(route==='members'&&!post)return (await sql('SELECT id,form,ticket,status,NULL AS issued FROM requests WHERE account=? ORDER BY rowid DESC').all(current.id)).map(row=>member(row))
+    if(route==='members'&&!post){
+      const refresh=url.searchParams.has('since') && db.listVersion
+      const version=refresh ? await db.listVersion(current.id)+'-'+new Date().toDateString() : null
+      if(version && url.searchParams.get('since')===version)return {version}
+      const rows=await sql('SELECT id,form,ticket,status,NULL AS issued FROM requests WHERE account=? ORDER BY rowid DESC').all(current.id)
+      const members=rows.map(row=>member(row))
+      return refresh?{version,members}:members
+    }
     const id=post?input.memberId:url.searchParams.get('id')
     check(typeof id==='string','Unknown request',404)
     const find=async()=>member(await sql('SELECT * FROM requests WHERE account=? AND id=?').get(current.id,id))

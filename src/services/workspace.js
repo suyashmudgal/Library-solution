@@ -45,7 +45,7 @@ export async function saveOrganisation(value){
 window.addEventListener('storage',e=>{
   if(e.key==='cm-session-changed')window.location.reload()
 })
-export const getAllMemberships=()=>api('members')
+export const getAllMemberships=(since='')=>api('members?since='+encodeURIComponent(since))
 export async function getMembershipById(key){
   const path=key.startsWith('MEM')?'member?id=':'receipt?key='
   return api(path+encodeURIComponent(key))
