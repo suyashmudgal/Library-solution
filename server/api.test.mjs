@@ -71,6 +71,13 @@ for(const engine of ['SQLite','Postgres'])test(engine+' workspaces, onboarding, 
   const result=await guest('receipt?key='+ticket)
   assert.equal(result.design.brand,'First')
   assert.equal(result.status,'APPROVED')
+  const business={id:first.id,category:'Gym',sold:true}
+  await a('business',business,403)
+  await platform('business',business)
+  const summary=(await platform('owners')).find(o=>o.id===first.id)
+  assert.equal(summary.category,'Gym')
+  assert.equal(summary.sold,1)
+  assert.equal(Number(summary.approved),1)
   assert.equal(result.mobile,undefined)
   if(db){
     await db.query("INSERT INTO cardmaker.requests(id,account,ticket,form,status,issued) SELECT 'test'||n,account,'receipt'||n,form,status,issued FROM cardmaker.requests CROSS JOIN generate_series(1,599) AS n WHERE id=$1",[memberId])

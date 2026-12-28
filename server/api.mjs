@@ -26,5 +26,8 @@ export function createApi(file){
     );
     CREATE INDEX IF NOT EXISTS by_owner ON requests(account);
   `)
+  const columns=db.prepare('PRAGMA table_info(accounts)').all().map(c=>c.name)
+  if(!columns.includes('category'))db.exec("ALTER TABLE accounts ADD COLUMN category TEXT NOT NULL DEFAULT 'Unclassified'")
+  if(!columns.includes('sold'))db.exec("ALTER TABLE accounts ADD COLUMN sold INTEGER NOT NULL DEFAULT 0")
   return createHandler(db)
 }

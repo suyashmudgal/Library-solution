@@ -155,7 +155,18 @@ export function createHandler(db){
         check(!String(input.username).trim().toLowerCase().startsWith('invite-'),'Choose a username without the invite- prefix.')
         return provision(input.username)
       }
-      if(route==='owners')return (await sql("SELECT id,username,enabled,design FROM accounts WHERE role='owner' ORDER BY rowid DESC").all()).map(({design,...owner})=>({...owner,brand:JSON.parse(design)?.brand}))
+      if(route==='business'&&post){
+        const id=field(input.id,24)
+        check(['Library','Gym','Coaching','Academy','Club','Other','Unclassified'].includes(input.category)&&typeof input.sold==='boolean')
+        const result=await sql("UPDATE accounts SET category=?,sold=? WHERE id=? AND role='owner' AND username NOT LIKE 'invite-%'").run(input.category,input.sold?1:0,id)
+        check(result.changes,'Business not found',404)
+        return true
+      }
+      if(route==='owners')return (await sql(`SELECT a.id,a.username,a.enabled,a.design,a.category,a.sold,
+        (SELECT count(*) FROM requests r WHERE r.account=a.id) AS total,
+        (SELECT count(*) FROM requests r WHERE r.account=a.id AND r.status='APPROVED') AS approved,
+        (SELECT count(*) FROM requests r WHERE r.account=a.id AND r.status='PENDING') AS pending
+        FROM accounts a WHERE a.role='owner' ORDER BY a.rowid DESC`).all()).map(({design,...owner})=>({...owner,brand:JSON.parse(design)?.brand}))
       if(route==='reset-password'&&post){
         const id=field(input.id,24)
         const owner=await sql("SELECT username FROM accounts WHERE id=? AND role='owner'").get(id)
@@ -174,7 +185,7 @@ export function createHandler(db){
       }
       check(false,'Owner login required',403)
     }
-    check(!['owners','access','reset-password'].includes(route),'Platform access required.',403)
+    check(!['owners','access','reset-password','invite','business'].includes(route),'Platform access required.',403)
     if(route==='design'&&post){
       const value=design(input)
       await sql('UPDATE accounts SET design=? WHERE id=?').run(JSON.stringify(value),current.id)
