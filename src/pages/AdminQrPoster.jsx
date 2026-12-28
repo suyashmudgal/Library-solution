@@ -6,7 +6,7 @@ import { toPng } from 'html-to-image';
 import Button from '../components/Button';
 import {Printer, Download, Copy, Check} from 'lucide-react';
 import {selectedDesign} from '../components/landing/design';
-import {useAccount} from '../services/workspace'
+import {useAccount,saveOrganisation} from '../services/workspace'
 
 export default function AdminQrPoster() {
   const owner=useAccount()
@@ -15,6 +15,10 @@ export default function AdminQrPoster() {
   const QR_TARGET_URL=publicSite ? location.origin+'/join/'+owner.id : ''
   const [error,setError]=useState('')
   const {brand,Icon,logo}=selectedDesign();
+  const [name,rename]=useState(brand)
+  const [saving,setSaving]=useState(false)
+  const [notice,report]=useState('')
+  const dirty=name.trim()!==brand
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copied, setCopied] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
@@ -125,15 +129,29 @@ export default function AdminQrPoster() {
     <div className="no-print">
       <small>Admin workspace</small>
       <h1>Admission QR</h1>
+      <form className="cm-fields" onSubmit={async e=>{
+        e.preventDefault()
+        if(!name.trim()||saving)return
+        setSaving(true)
+        try{
+          await saveOrganisation({...owner.design,brand:name.trim()})
+          report('Updated on the poster, form and future cards.')
+        }catch{report('Could not save. Please retry.')}
+        finally{setSaving(false)}
+      }}>
+        <label>Library or business name<input maxLength={40} required value={name} onChange={e=>{rename(e.target.value);report('')}}/></label>
+        {dirty&&<button className="cm-btn primary" disabled={saving||!name.trim()}>{saving?'Saving…':'Save organisation name'}</button>}
+        {notice&&<p role="status">{notice}</p>}
+      </form>
       <p>Scan to apply to {brand}. New requests appear only in your dashboard.</p>
       <div className="qr-link"><a href={QR_TARGET_URL}>{QR_TARGET_URL}</a>
         <button onClick={handleCopyLink} aria-label="Copy admission link">{copied?<Check/>:<Copy/>}</button>
       </div>
-      <div className="cm-actions">
+      {!dirty&&<div className="cm-actions">
         <Button icon={Printer} disabled={!qrDataUrl} onClick={handlePrint}>Print</Button>
         <Button variant="outline" icon={Download} disabled={!qrDataUrl} isLoading={isDownloadingPdf} onClick={handleDownloadPdf}>PDF</Button>
         <Button variant="outline" icon={Download} disabled={!qrDataUrl} isLoading={isDownloadingPng} onClick={handleDownloadPng}>PNG</Button>
-      </div>
+      </div>}
       <Link className="portal-link" to="/admin">Back to applications</Link>
     </div>
     <div ref={posterRef} id="printable-qr-poster" className="admit-poster">
