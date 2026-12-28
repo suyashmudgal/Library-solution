@@ -1,0 +1,15 @@
+.org-setup .portal-box,.receipt-note{margin:24px 0}
+.org-setup .cm-btn{width:100%;margin-top:12px}
+.portal .org-setup h2{font-size:24px;margin:35px 0 16px}
+.org-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:16px 0}
+.org-row div,.issued-login,.receipt-note,.portal .owner-top h1,.portal #designer h2{overflow-wrap:anywhere;min-width:0}
+.org-row .cm-btn{width:auto;margin:0;height:44px}
+.issued-login p{margin:10px 0}
+.issued-login code{color:var(--accent)}
+.receipt-note{border:1px solid var(--line);padding:16px;background:var(--panel);border-radius:16px;font-size:14px}
+.receipt-note p{user-select:all;font-family:monospace;color:var(--accent)}
+.portal #designer .cm-fields .cm-row:last-of-type{flex-wrap:wrap}
+.portal #designer .cm-fields .cm-row:last-of-type button:first-child{flex:1 0 100%}
+.portal .owner-top h1{max-width:100%}
+.portal .owner-more{flex-shrink:0}
+@media(max-width:1023px){.portal .owner-top>div:first-child{gap:12px}.portal .owner-top h1{font-size:25px}}

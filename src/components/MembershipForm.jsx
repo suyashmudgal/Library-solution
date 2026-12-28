@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Input from './Input';
 import Select from './Select';
 import Button from './Button';
 import { calculateValidTill, formatDate, getTodayDateString } from '../utils/dateUtils';
-import { formatCurrency } from '../utils/cardUtils';
-import { User, Phone, Armchair, Calendar, CreditCard, Sparkles, CheckCircle2 } from 'lucide-react';
+import { User, Armchair, Calendar, CreditCard } from 'lucide-react';
 
 const PLAN_OPTIONS = [
   { value: '1 Month', label: '1 Month (Standard)', standardFee: 800 },
@@ -204,12 +203,12 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
       {/* Student Personal Details */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-700/80 shadow-xs space-y-4.5">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
             <User className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Student Information</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Official student identity details</p>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Member details</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Personal and seat information</p>
           </div>
         </div>
 
@@ -271,7 +270,7 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
       {/* Membership & Payment Details */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-700/80 shadow-xs space-y-4.5">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
             <CreditCard className="w-4 h-4" />
           </div>
           <div>
@@ -330,25 +329,25 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
         </div>
 
         {/* Automatic Valid Till Calculation Banner (Highlighting the core auto-calc feature) */}
-        <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50/60 dark:from-emerald-950/60 dark:via-teal-950/40 dark:to-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-between gap-4">
+        <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-blue-50 via-blue-50 to-blue-50/60 dark:from-blue-950/60 dark:via-blue-950/40 dark:to-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
               <Calendar className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300 block">
                 Automatically Calculated Validity
               </span>
-              <span className="text-xs text-emerald-700 dark:text-emerald-400">
+              <span className="text-xs text-blue-700 dark:text-blue-400">
                 Based on Joining Date + {formData.membershipPlan} plan
               </span>
             </div>
           </div>
           <div className="text-right shrink-0">
-            <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 block">
+            <span className="text-[10px] uppercase font-bold text-blue-600 dark:text-blue-400 block">
               Valid Till
             </span>
-            <span className="text-base sm:text-lg font-extrabold text-emerald-900 dark:text-emerald-200 tracking-tight">
+            <span className="text-base sm:text-lg font-extrabold text-blue-900 dark:text-blue-200 tracking-tight">
               {formatDate(calculatedValidTill, 'short')}
             </span>
           </div>
@@ -367,7 +366,7 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
           {isSubmitting ? 'Submitting Request...' : 'Submit Membership Request'}
         </Button>
         <p className="text-center text-xs text-slate-400 dark:text-slate-500 mt-2.5">
-          Your request will be routed instantly to the study room administrator for payment verification.
+          The admin will review your details and verify payment.
         </p>
       </div>
     </form>

@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import AdminTable from '../components/AdminTable';
+import IssueCard from '../components/IssueCard';
 import RequestCard from '../components/RequestCard';
 import Modal from '../components/Modal';
 import Button from '../components/Button';
 import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
 import LoadingState from '../components/LoadingState';
-import Input from '../components/Input';
 import { formatDate } from '../utils/dateUtils';
 import { formatCurrency } from '../utils/cardUtils';
 import {
-  Shield,
   Clock,
   CheckCircle2,
   AlertTriangle,
@@ -21,28 +20,19 @@ import {
   Check,
   X,
   ExternalLink,
-  Users,
-  RotateCcw,
   Sparkles,
-  Database,
-  Link2,
-  QrCode,
 } from 'lucide-react';
-import { logoutAdmin, isAdminAuthenticated } from '../services/authService';
+import {useAccount} from '../services/workspace';
+import Install from '../components/Install';
 import {
+  logoutAdmin, isAdminAuthenticated,
   getAllMemberships,
   approveMembership,
   rejectMembership,
   deleteMembership,
   subscribeToMembershipUpdates,
-  getGoogleAppsScriptUrl,
-  setGoogleAppsScriptUrl,
-  getGoogleSheetUrl,
-  setGoogleSheetUrl,
-  OFFICIAL_GOOGLE_SHEET_URL,
-  testGoogleAppsScriptConnection,
-  isGoogleSheetConnected,
-} from '../services/membershipService';
+} from '../services/workspace';
+
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -52,18 +42,11 @@ export default function Admin() {
   const [processingId, setProcessingId] = useState(null);
   const [selectedMember, setSelectedMember] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('ALL'); // 'ALL' | 'PENDING' | 'ACTIVE' | 'EXPIRED' | 'REJECTED'
+  const [activeTab, setActiveTab] = useState('PENDING');
+  const [more,setMore] = useState(false);
+  const [approval, preview] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
-  const [isGasModalOpen, setIsGasModalOpen] = useState(false);
-  const [gasUrlInput, setGasUrlInput] = useState(getGoogleAppsScriptUrl());
-  const [sheetUrlInput, setSheetUrlInput] = useState(getGoogleSheetUrl() || OFFICIAL_GOOGLE_SHEET_URL);
-  const [isTestingGas, setIsTestingGas] = useState(false);
-  const [gasTestStatus, setGasTestStatus] = useState(null);
-
-  const handleOpenGoogleSheet = () => {
-    const url = getGoogleSheetUrl() || OFFICIAL_GOOGLE_SHEET_URL;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
+  const owner=useAccount();
 
   // Authentication check
   useEffect(() => {
@@ -74,9 +57,11 @@ export default function Admin() {
 
   const loadMembers = async (forceRefresh = false) => {
     try {
-      setErrorBanner('');
+
       const data = await getAllMemberships({ forceRefresh });
+      setErrorBanner('');
       setMembers(data);
+      return true;
     } catch (err) {
       console.error('Failed to load memberships:', err);
       setErrorBanner('Unable to connect to the membership service. Please try again.');
@@ -86,14 +71,19 @@ export default function Admin() {
   };
 
   useEffect(() => {
-    loadMembers(false);
+    const initialFetch = setTimeout(() => loadMembers(false), 0);
 
     // Subscribe to updates (cross-tab / storage updates)
     const unsubscribe = subscribeToMembershipUpdates(() => {
       loadMembers(false);
     });
 
+    const timer = setInterval(() => {
+      if (!document.hidden && !document.querySelector('[role="dialog"]')) loadMembers(true);
+    }, 30000);
     return () => {
+      clearTimeout(initialFetch);
+      clearInterval(timer);
       unsubscribe();
     };
   }, []);
@@ -105,17 +95,23 @@ export default function Admin() {
     }, 3500);
   };
 
-  const handleApprove = async (memberId) => {
+  const handleApprove = (memberId) => {
+    setSelectedMember(null);
+    preview(members.find(m => m.memberId === memberId));
+  };
+
+  const issueCard = async (memberId) => {
     setProcessingId(memberId);
     try {
       const updated = await approveMembership(memberId);
       setMembers((prev) =>
-        prev.map((m) => (m.memberId === memberId ? { ...m, ...updated, status: 'APPROVED', cardStatus: 'READY' } : m))
+        prev.map((m) => (m.memberId === memberId ? { ...m, ...updated, status: 'APPROVED', cardStatus: updated.cardStatus === 'EXPIRED' ? 'EXPIRED' : 'ACTIVE' } : m))
       );
       if (selectedMember && selectedMember.memberId === memberId) {
-        setSelectedMember({ ...selectedMember, ...updated, status: 'APPROVED', cardStatus: 'READY' });
+        setSelectedMember({ ...selectedMember, ...updated, status: 'APPROVED', cardStatus: updated.cardStatus === 'EXPIRED' ? 'EXPIRED' : 'ACTIVE' });
       }
       showToast(`Approved membership for ${updated.name || memberId}`);
+      return true;
     } catch (err) {
       console.error('Approval failed:', err);
       showToast('Failed to approve membership.', 'error');
@@ -125,6 +121,8 @@ export default function Admin() {
   };
 
   const handleReject = async (memberId) => {
+    const member = members.find(m=>m.memberId===memberId);
+    if (!window.confirm('Reject the application from ' + (member?.name || memberId) + '?')) return;
     setProcessingId(memberId);
     try {
       const updated = await rejectMembership(memberId);
@@ -161,8 +159,8 @@ export default function Admin() {
     }
   };
 
-  const handleLogout = () => {
-    logoutAdmin();
+  const handleLogout = async () => {
+    await logoutAdmin();
     navigate('/admin/login');
   };
 
@@ -192,7 +190,8 @@ export default function Admin() {
   });
 
   return (
-    <div className="flex-1 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+    <div className="admin-view flex-1 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+      {approval && <IssueCard member={approval} onClose={()=>preview(null)} onApprove={issueCard}/>}
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -210,70 +209,39 @@ export default function Admin() {
       )}
 
       {/* Top Bar: Title & Global Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div className="owner-top flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Administrative Control Center
+              Admissions
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-            CardMaker — Admin Portal
+            {owner.design.brand}
           </h1>
+          <button type="button" className="owner-more" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'Close':'More'} <span aria-hidden="true">•••</span></button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleOpenGoogleSheet}
-            className="font-bold border-emerald-600 text-emerald-800 hover:bg-emerald-50 shadow-2xs"
-            title="Open the live Google Sheet in a new tab"
-          >
-            📊 Open Google Sheet
-          </Button>
+        <div className={'owner-tools flex flex-wrap items-center gap-2.5'+(more?' expanded':'')}>
+          <Install/>
+
 
           <Button
             variant="outline"
             size="sm"
             onClick={async () => {
               setLoading(true);
-              await loadMembers(true);
-              showToast('Live Google Sheet records synced successfully!');
+              if (await loadMembers(true)) showToast('Applications refreshed.');
             }}
             icon={RefreshCw}
-            title="Refresh latest data from Google Sheets"
+            title="Refresh applications"
           >
-            Refresh Data
+            Refresh
           </Button>
 
-          <Button
-            variant={isGoogleSheetConnected() ? 'primary' : 'outline'}
-            size="sm"
-            onClick={() => {
-              setGasUrlInput(getGoogleAppsScriptUrl());
-              setSheetUrlInput(getGoogleSheetUrl() || OFFICIAL_GOOGLE_SHEET_URL);
-              setGasTestStatus(null);
-              setIsGasModalOpen(true);
-            }}
-            icon={Database}
-            className={isGoogleSheetConnected() ? 'bg-emerald-600 hover:bg-emerald-700' : ''}
-            title="Configure Google Sheet / Google Apps Script connection"
-          >
-            Google Sheet: Live
-          </Button>
 
-          <Link to="/admin/qr">
-            <Button
-              variant="outline"
-              size="sm"
-              icon={QrCode}
-              title="Open and print student registration QR poster standee"
-            >
-              Print QR Standee
-            </Button>
-          </Link>
+
 
           <Button
             variant="ghost"
@@ -375,7 +343,7 @@ export default function Admin() {
       </div>
 
       {/* Main Section: Membership Requests */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs">
+      <div className="owner-queue bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs">
         {/* Controls: Search & Tabs */}
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-100">
           <div>
@@ -383,11 +351,11 @@ export default function Admin() {
               Membership Requests
             </h2>
             <p className="text-xs text-slate-500 text-left mt-0.5">
-              Verify desk payment receipt before approving student digital pass
+              Review admission details and payment before issuing a card.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="queue-controls flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             {/* Search Input */}
             <div className="relative min-w-[240px]">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -395,16 +363,25 @@ export default function Admin() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search name, ID, seat..."
+                aria-label="Search name, ID or seat"
+                placeholder="Name, ID, seat"
                 className="w-full text-xs sm:text-sm pl-9 pr-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex items-center p-1 bg-slate-100 rounded-xl overflow-x-auto text-xs font-medium text-slate-600">
+            <select className="mobile-filter" aria-label="Filter by status" value={activeTab} onChange={e=>setActiveTab(e.target.value)}>
+              <option value="PENDING">Pending</option>
+              <option value="ACTIVE">Active</option>
+              <option value="EXPIRED">Expired</option>
+              <option value="REJECTED">Rejected</option>
+              <option value="ALL">All ({members.length})</option>
+            </select>
+            <div className="owner-filters flex items-center p-1 bg-slate-100 rounded-xl overflow-x-auto text-xs font-medium text-slate-600">
               {['ALL', 'PENDING', 'ACTIVE', 'EXPIRED', 'REJECTED'].map((tab) => (
                 <button
                   key={tab}
+                  aria-pressed={activeTab===tab}
                   type="button"
                   onClick={() => setActiveTab(tab)}
                   className={`px-3 py-1.5 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
@@ -490,7 +467,7 @@ export default function Admin() {
               />
             </div>
 
-            {/* Student Details Section */}
+            {/* Member details Section */}
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
                 Student Details
@@ -645,161 +622,6 @@ export default function Admin() {
         )}
       </Modal>
 
-      {/* Google Sheet / Google Apps Script Connection Modal */}
-      <Modal
-        isOpen={isGasModalOpen}
-        onClose={() => setIsGasModalOpen(false)}
-        title="Google Sheet Database Connection"
-        subtitle="Connect LIBRARY'S DATA (Sheet1) via Google Apps Script"
-        maxWidth="max-w-2xl"
-      >
-        <div className="space-y-5 text-left">
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-xs text-slate-700 leading-relaxed">
-            <div className="flex items-center gap-2 font-bold text-slate-900 mb-1">
-              <Database className="w-4 h-4 text-emerald-600" />
-              <span>Exact 15-Column Schema (A:O) Verified</span>
-            </div>
-            <p className="text-slate-500 mb-2">
-              This backend strictly maps to your <strong>LIBRARY'S DATA</strong> Google Sheet headers:
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono text-[11px] bg-white p-2.5 rounded-lg border border-slate-200">
-              <span>A: Member ID</span>
-              <span>B: Name</span>
-              <span>C: Father's Name</span>
-              <span>D: Mobile Number</span>
-              <span>E: Seat Number</span>
-              <span>F: Membership Plan</span>
-              <span>G: Fee Paid</span>
-              <span>H: Payment Date</span>
-              <span>I: Joining Date</span>
-              <span>J: Valid Till</span>
-              <span>K: Status</span>
-              <span>L: Card Status</span>
-              <span>M: Card File URL</span>
-              <span>N: Created At</span>
-              <span>O: Approved At</span>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <Input
-              label="Google Apps Script Web App URL"
-              name="gasUrl"
-              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-              value={gasUrlInput}
-              onChange={(e) => {
-                setGasUrlInput(e.target.value);
-                setGasTestStatus(null);
-              }}
-              icon={Link2}
-              helperText="Deploy Code.gs as Web App (Execute as: Me, Who has access: Anyone)"
-            />
-
-            <div className="flex items-center gap-2 pt-1">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={async () => {
-                  if (!gasUrlInput.trim()) {
-                    setGasTestStatus({ success: false, message: 'Please enter a Web App URL first.' });
-                    return;
-                  }
-                  setIsTestingGas(true);
-                  setGasTestStatus(null);
-                  try {
-                    const res = await testGoogleAppsScriptConnection(gasUrlInput);
-                    if (res && res.sheetUrl && !sheetUrlInput.trim()) {
-                      setSheetUrlInput(res.sheetUrl);
-                    }
-                    setGasTestStatus({ success: true, message: 'Connected successfully to Google Apps Script!' });
-                  } catch (e) {
-                    setGasTestStatus({ success: false, message: e.message || 'Failed to connect.' });
-                  } finally {
-                    setIsTestingGas(false);
-                  }
-                }}
-                isLoading={isTestingGas}
-              >
-                Test Connection
-              </Button>
-
-              {gasUrlInput.trim() && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setGasUrlInput('');
-                    setGoogleAppsScriptUrl('');
-                    loadMembers();
-                    setGasTestStatus(null);
-                    showToast('Switched to local demonstration storage.');
-                  }}
-                  className="text-rose-600 hover:text-rose-700"
-                >
-                  Clear (Use Local Demo)
-                </Button>
-              )}
-            </div>
-
-            <div className="pt-2">
-              <Input
-                label="Google Sheet URL (Spreadsheet)"
-                name="sheetUrl"
-                placeholder={OFFICIAL_GOOGLE_SHEET_URL}
-                value={sheetUrlInput}
-                onChange={(e) => setSheetUrlInput(e.target.value)}
-                icon={Database}
-                helperText="Official Google Sheet opened by '📊 Open Google Sheet'"
-              />
-            </div>
-
-            {gasTestStatus && (
-              <div
-                className={`p-3 rounded-xl border text-xs font-medium flex items-center gap-2 animate-fadeIn ${
-                  gasTestStatus.success
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-rose-50 border-rose-200 text-rose-800'
-                }`}
-              >
-                {gasTestStatus.success ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                ) : (
-                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                )}
-                <span>{gasTestStatus.message}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
-            <Button
-              variant="primary"
-              size="md"
-              onClick={async () => {
-                setGoogleAppsScriptUrl(gasUrlInput);
-                setGoogleSheetUrl(sheetUrlInput.trim() || OFFICIAL_GOOGLE_SHEET_URL);
-                await loadMembers();
-                setIsGasModalOpen(false);
-                showToast(
-                  gasUrlInput.trim()
-                    ? 'Connected to Google Sheet backend!'
-                    : 'Switched to local demonstration mode.'
-                );
-              }}
-              className="flex-1 font-bold"
-            >
-              Save &amp; Sync Data
-            </Button>
-            <Button
-              variant="outline"
-              size="md"
-              onClick={() => setIsGasModalOpen(false)}
-            >
-              Cancel
-            </Button>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 }

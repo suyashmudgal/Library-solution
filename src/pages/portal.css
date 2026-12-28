@@ -1,0 +1,120 @@
+.cm.portal{min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse 70% 470px at 52% -180px,var(--glow),transparent),var(--bg)}
+.portal main{min-width:0}
+.portal-tabs,.studio-types,.request-tools,.request-tools button,.decision,.lookup-result,.lookup-result span,.search-line,.qr-link{display:flex;align-items:center;gap:15px}
+.portal-tabs{gap:30px}
+.portal-tabs a{font-size:14px;font-weight:650;color:var(--muted);padding:10px 0 17px;border-bottom:2px solid transparent}
+.portal-tabs a.active,.portal-tabs a:hover{color:var(--accent);border-color:currentColor}
+.portal .cm-bottom{margin:0 auto}
+.portal h1{font-size:clamp(32px,4vw,53px);margin:12px 0 18px;line-height:1.1}
+.portal h1 + p{max-width:520px}
+.portal .portal-narrow{width:min(92%,710px);margin:clamp(34px,6vh,82px) auto}
+.portal .portal-box{border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 24px 60px #0001;padding:clamp(18px,3.2vw,42px)}
+.portal :is(.login-form,.lookup,.issue-preview) label{display:block;font-size:14px;font-weight:600;margin:20px 0 8px}
+.portal :is(.login-form,.lookup,.issue-preview) :is(input,select){border-radius:12px;padding:0 15px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;height:51px;min-width:0;font-size:16px}
+.portal input::placeholder{color:var(--muted);opacity:.8}
+.portal .cm-btn:disabled{opacity:.6;cursor:wait}
+.portal p[role=alert]{color:#d64252;font-size:14px;margin:14px 0}
+.dark .portal p[role=alert]{color:#ff96a2}
+.portal .portal-link,.portal .login-form a,.request-tools{display:flex;color:var(--accent);font-size:14px;font-weight:600;margin-top:23px}
+.portal .login-layout,.portal .poster-layout{display:grid;grid-template-columns:1.1fr 1fr;width:min(90%,1050px);align-items:center;gap:8%;padding:62px 0}
+.portal .login-art>div{width:90%;transform:rotate(-5deg);margin:44px 0 10px 10px;filter:drop-shadow(0 24px 42px var(--glow))}
+.portal .login-form h1{font-size:36px}
+.portal-icon{width:50px;height:50px;padding:12px;border-radius:15px;background:var(--glow);color:var(--accent);margin-bottom:26px}
+.password-field{position:relative}
+.portal .password-field input{padding-right:50px}
+.password-field button{position:absolute;right:0;top:0;height:100%;padding:0 15px;color:var(--muted)}
+.login-form .cm-btn{width:100%;margin-top:26px}
+.login-form a{justify-content:center}
+.portal .lookup{margin:clamp(60px,11vh,140px) auto}
+.lookup .portal-box{margin-top:32px}
+.portal .lookup label{margin-top:0}
+.lookup-result,.request-tools,.qr-link{justify-content:space-between}
+.lookup-result{padding-top:20px;border-top:1px solid var(--line);margin-top:24px;flex-wrap:wrap}
+.lookup-result span{font-size:14px;color:var(--accent)}
+.progress-steps{display:flex;gap:10px;margin:30px 0 24px}
+.progress-steps>*{flex:1;font-size:13px;padding:10px 0;border-top:3px solid var(--line);color:var(--muted)}
+.progress-steps b{color:var(--accent);border-color:#426aff}
+.decision svg{color:var(--accent);flex-shrink:0}
+.portal .decision p,.portal .issue-preview p{font-size:14px;margin-top:6px}
+.issued-card{width:min(100%,560px);margin:24px auto 0}
+.request .cm-actions,.poster-layout .cm-actions{flex-wrap:wrap}
+.request [role=status]{text-align:center;margin-top:12px}
+.studio-types{flex-wrap:wrap;margin-bottom:24px;gap:9px}
+.studio-types button{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:12px;padding:13px 17px}
+.studio-types [aria-pressed=true]{background:var(--glow);color:var(--accent);border-color:var(--accent)}
+.portal #designer{border:0;padding:46px 0}
+.portal .issue-preview select{margin:8px 0 12px}
+.issue-preview>svg{margin:0 auto 16px;max-width:390px}
+.admin-view h1{font-size:36px}
+.admin-view h2{font-size:22px;letter-spacing:-.035em;margin:0 0 6px}
+.portal .admin-view p{font-size:13px}
+.portal :is(.admission,.admin-view) :is(input,select){background:var(--bg);color:var(--fg);border-color:var(--line)}
+.portal :is(.admission,.admin-view) .bg-white{background:var(--panel);color:var(--fg)}
+.portal :is(.admission,.admin-view) :is(.bg-slate-50,.bg-slate-100){background:var(--bg)}
+.portal :is(.admission,.admin-view) :is(.text-slate-900,.text-slate-950,.text-slate-800,.text-slate-700){color:var(--fg)}
+.portal :is(.admission,.admin-view) :is(.text-slate-600,.text-slate-500,.text-slate-400){color:var(--muted)}
+.portal :is(.admission,.admin-view) :is([class*="border-slate-"],[class*="divide-slate-"]>* ){border-color:var(--line)}
+.portal .admin-view tr:hover{background:var(--glow)}
+.portal .admission h3{font-size:17px;letter-spacing:-.03em;margin-bottom:3px}
+.portal .admission form p{font-size:12px}
+.portal .admission input,.portal .admission select{font-size:16px}
+.portal .poster-layout .cm-actions{justify-content:flex-start}
+.qr-link{margin-top:22px;padding:15px;background:var(--panel);border:1px solid var(--line);color:var(--accent);border-radius:12px;font-size:14px;overflow-wrap:anywhere}
+.admit-poster{display:grid;justify-items:center;text-align:center;background:white;color:#10152a;border-radius:25px;border:2px solid #4469ff;padding:36px 24px;gap:12px;box-shadow:0 22px 60px var(--glow)}
+.admit-poster strong{font-size:23px;overflow-wrap:anywhere}
+.portal .admit-poster h2{font-size:35px;margin:7px 0}
+.portal .admit-poster p{color:#47506a;font-size:14px}
+.admit-poster b{color:#274ae8}
+@media(max-width:760px){
+.cm .cm-login{display:flex;font-size:12px;padding:9px 12px}
+.cm .cm-tools{gap:10px}
+.cm .cm-brand{font-size:18px;gap:5px}
+.cm .cm-brand img{width:28px}
+.portal .login-layout,.portal .poster-layout{display:flex;flex-direction:column;gap:28px;padding:34px 0;width:min(92%,490px)}
+.portal .login-art{display:none}
+.portal-tabs{gap:23px}
+.portal-tabs a,.request-tools{font-size:13px}
+.portal .login-form{padding:25px 20px;width:100%}
+.search-line{flex-direction:column;align-items:stretch}
+.portal .lookup{margin:42px auto}
+.studio-types button{flex:auto;font-size:13px;padding:10px}
+.portal .admin-view .min-w-\[240px\]{min-width:0}
+.portal .request .cm-actions{gap:8px}
+.portal .request .primary{width:100%}
+.portal .progress-steps>*{font-size:12px}
+}
+@media(max-width:420px){
+.cm .cm-login svg{display:none}
+.cm .cm-tools{gap:7px}
+.cm .cm-login{padding:9px;font-size:11px}
+.cm .cm-bar{width:94%}
+.cm .cm-brand{font-size:16px}
+.cm .cm-brand img{width:23px}
+.portal-tabs{justify-content:space-between;gap:4px}
+}
+@media print{
+.portal,.portal main{overflow:visible!important;background:white!important;display:block!important}
+.portal #printable-card,.portal #printable-qr-poster{border:0!important;box-shadow:none!important;margin:0!important}
+.portal .request>*:not(.portal-box),.portal .request .portal-box>*:not(#printable-card){display:none!important}
+}
+.portal .admin-view h2{font-size:22px;margin:0 0 6px}
+.portal .admin-view h3{font-size:18px;margin:0;letter-spacing:-.025em}
+.portal .admin-view h1{font-size:36px}
+.portal .admin-view [role=dialog] .bg-slate-50{background:var(--bg)}
+.portal .admin-view [role=dialog] .issue-preview select{background:var(--bg)}
+.portal .admin-view [role=dialog] .issue-preview label{margin-top:0}
+.portal .admin-view .text-amber-600{color:var(--accent)}
+.dark .portal .admin-view span.text-emerald-600{color:#51d8b4}
+.dark .portal .admin-view span.text-red-600{color:#ff8181}
+.portal .admin-view .ring-amber-200{box-shadow:0 0 0 1px var(--accent);border-color:var(--accent)}
+.portal .admission form .bg-white{border-radius:20px}
+.portal .login-art h1{font-size:clamp(34px,4.3vw,57px)}
+@media(max-width:600px){
+.portal .admin-view>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.portal .admin-view>.grid>div{padding:12px 8px;border-radius:12px}
+.portal .admin-view>.grid .w-9,.portal .admin-view>.grid .items-baseline span:last-child{display:none}
+.portal .admin-view>.grid .uppercase{font-size:10px;letter-spacing:0}
+.portal .admin-view>.grid .text-3xl{font-size:24px}
+.portal .request-tools{flex-wrap:wrap}
+.portal .admin-view .issue-preview .cm-actions{flex-wrap:wrap}
+}

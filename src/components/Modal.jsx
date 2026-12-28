@@ -29,7 +29,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 overflow-y-auto flex items-start justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
     >
@@ -42,10 +42,10 @@ export default function Modal({
 
       {/* Modal Dialog */}
       <div
-        className={`relative w-full ${maxWidth} bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all animate-scaleUp z-10`}
+        className={`relative my-auto w-full ${maxWidth} bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all animate-scaleUp z-10`}
       >
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-4.5 border-b border-slate-100 bg-slate-50/50">
+        <div className="flex items-start justify-between px-6 py-4.5 border-b border-slate-100 bg-slate-50">
           <div>
             {title && <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">{title}</h3>}
             {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}

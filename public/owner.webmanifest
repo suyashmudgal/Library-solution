@@ -1,0 +1,34 @@
+{
+  "id": "/admin",
+  "name": "CardMaker for Owners",
+  "short_name": "CardMaker",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "icons": [
+    {
+      "src": "/owner-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/owner-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Admission QR",
+      "url": "/admin/qr"
+    },
+    {
+      "name": "Card studio",
+      "url": "/admin/designer"
+    }
+  ]
+}

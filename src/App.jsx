@@ -1,29 +1,43 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import './pages/home.css';
+import './pages/portal.css';
+import './pages/mobile.css';
+import {restoreAccount,useAccount} from './services/workspace';
+import './pages/owners.css'
+import {lazy, Suspense, useEffect,useState} from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 
 // Pages
 import Home from './pages/Home';
-import Register from './pages/Register';
-import Join from './pages/Join';
-import ApplicationSubmitted from './pages/ApplicationSubmitted';
-import Status from './pages/Status';
-import Card from './pages/Card';
-import Admin from './pages/Admin';
-import AdminLogin from './pages/AdminLogin';
-import AdminQrPoster from './pages/AdminQrPoster';
+const Platform = lazy(()=>import('./pages/Platform'))
+const Register = lazy(() => import('./pages/Register'));
+const Join = lazy(() => import('./pages/Join'));
+const ApplicationSubmitted = lazy(() => import('./pages/ApplicationSubmitted'));
+const Status = lazy(() => import('./pages/Status'));
+const Card = lazy(() => import('./pages/Card'));
+const Designer = lazy(() => import('./components/landing/Designer'));
+const Admin = lazy(() => import('./pages/Admin'));
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
+const AdminQrPoster = lazy(() => import('./pages/AdminQrPoster'));
 import AdminAuthGuard from './components/AdminAuthGuard';
 import { ThemeProvider } from './context/ThemeContext';
 
-export default function App() {
+function Shell() {
+  const {pathname} = useLocation();
+  const user=useAccount()
+  const home = pathname === '/';
+  useEffect(() => { if (!home) window.scrollTo(0,0) }, [pathname,home]);
   return (
-    <ThemeProvider>
-      <Router>
-        <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans selection:bg-emerald-100 dark:selection:bg-emerald-900 selection:text-emerald-900 dark:selection:text-emerald-100 transition-colors duration-200">
-          <Header />
+        <div className={home ? "" : "cm portal"}>
+          {!home && <Header />}
         <main className="flex-1 flex flex-col">
-          <Routes>
+          <Suspense fallback={<div className="m-auto p-10" role="status">Loading…</div>}>
+          <Routes key={user?.id || 'guest'}>
+            <Route path="/platform" element={<AdminAuthGuard><Platform/></AdminAuthGuard>}/>
+            <Route path="/admin/setup" element={<AdminAuthGuard><Designer setup/></AdminAuthGuard>}/>
+            <Route path="/join/:org" element={<Join/>}/>
+            <Route path="/demo/*" element={<Navigate to="/admin/login" replace/>}/>
             <Route path="/" element={<Home />} />
             <Route path="/register" element={<Register />} />
             {/* Direct QR scan entry route */}
@@ -48,14 +62,22 @@ export default function App() {
                 </AdminAuthGuard>
               }
             />
+            <Route path="/admin/designer" element={<AdminAuthGuard><Designer /></AdminAuthGuard>} />
             <Route path="/admin/login" element={<AdminLogin />} />
             {/* Catch-all fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </main>
-        <Footer />
+        {!home && <Footer />}
       </div>
-    </Router>
-  </ThemeProvider>
   );
+}
+
+export default function App() {
+  const user=useAccount()
+  const [failed,fail]=useState(false)
+  useEffect(()=>{restoreAccount().catch(()=>fail(true))},[])
+  if(user===undefined)return <div className="p-8">{failed?'Account server unavailable. Start the CardMaker server.':'Opening CardMaker…'}</div>
+  return <ThemeProvider><Router><Shell /></Router></ThemeProvider>;
 }

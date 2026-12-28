@@ -1,0 +1,106 @@
+.portal .owner-nav a,.portal .install-action,.trial-bar{display:flex;align-items:center;gap:8px}
+.owner-nav svg{width:17px;height:17px}
+.trial-bar{justify-content:center;background:#132351;color:#d9e4ff;font:600 12px/1.4 system-ui;text-align:center;padding:9px 6px;flex-wrap:wrap}
+.trial-bar a{text-decoration:underline;text-underline-offset:3px}
+.portal .install-action{font-size:13px;font-weight:650;color:var(--accent);min-height:44px;justify-content:center;padding:0 10px}
+.login-form .install-action{width:100%;margin-top:10px}
+.portal .login-form a{margin-top:10px;min-height:34px;align-items:center}
+.portal [role=dialog]>div.relative{background:var(--panel);border-color:var(--line);color:var(--fg)}
+.portal [role=dialog]>div.relative>div:first-child{background:var(--bg);border-color:var(--line)}
+.portal [role=dialog] h3{color:var(--fg);font-size:18px;letter-spacing:-.02em}
+.portal [role=dialog] button[aria-label="Close modal"]{min-width:44px;min-height:44px;display:grid;place-items:center}
+.portal .install-help{display:grid;gap:12px}
+.install-help img{border-radius:14px}
+.portal .install-help p{font-size:14px}
+.portal .install-help .primary{margin-top:4px}
+.portal .owner-tools button{min-height:44px}
+.portal .owner-request{overflow-wrap:anywhere}
+.portal .owner-request .request-actions>*{min-height:46px;font-size:14px;padding:0 12px}
+.portal .owner-request .request-actions button:nth-child(2){order:3}
+.portal .owner-request .request-actions button[aria-label="Reject application"]{color:#e75468}
+.dark .portal .owner-request .request-actions button[aria-label="Reject application"]{color:#ff9ca9}
+@media(max-width:1023px){
+ .portal:has(.owner-nav){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ .portal .owner-nav{position:fixed;bottom:0;left:0;right:0;width:100%;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -8px 30px #0001;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;border-top:1px solid var(--line)}
+ .portal .owner-nav a{flex-direction:column;gap:4px;justify-content:center;font-size:12px;min-height:58px;line-height:1.25;border:0;border-radius:12px;padding:6px 0}
+ .portal .owner-nav svg{height:21px;width:21px}
+ .portal .owner-nav a.active{background:var(--glow)}
+ .portal .cm-header:has(.owner-nav){z-index:10}
+ .portal .admin-view .fixed.bottom-6{bottom:calc(90px + env(safe-area-inset-bottom));right:12px;left:12px}
+ .portal .owner-filters{flex-wrap:wrap;gap:4px;background:none;padding:0}
+ .portal .owner-filters button{border:1px solid var(--line);min-height:44px;font-size:13px;flex-grow:1;padding:0 9px}
+ .portal .owner-filters button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--glow)}
+ .portal .owner-queue input,.portal .cm-fields input:not([hidden]),.portal .cm-fields select{min-height:48px;font-size:16px}
+ .portal .owner-queue input{background:var(--panel)}
+ .portal .admin-view .owner-queue{padding:0;border:0;background:transparent}
+ .portal .owner-queue>div:first-child{margin-bottom:16px;padding-bottom:0;border:none}
+ .portal .owner-queue>div:first-child>div:first-child{display:none}
+ .portal .owner-queue>div:first-child>div:last-child{flex-direction:column;align-items:stretch}
+ .portal .admin-view>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+ .portal .admin-view>.grid>div{padding:14px 10px;border-radius:15px}
+ .portal .admin-view>.grid .w-9,.portal .admin-view>.grid .items-baseline span:last-child{display:none}
+ .portal .admin-view>.grid .uppercase{font-size:11px;letter-spacing:0}
+ .portal .admin-view>.grid>div>div:first-child{min-height:32px;margin-bottom:3px}
+ .portal .owner-top{gap:10px;margin-bottom:18px}
+ .portal .owner-top h1{font-size:30px;margin:0}
+ .portal .owner-top>div:first-child>div{display:none}
+ .portal .owner-tools{gap:6px}
+ .portal .owner-tools button{flex:auto;font-size:13px;padding:0 8px}
+ .portal .owner-tools .install-action{background:var(--glow);border-radius:10px}
+ .portal .admin-view{padding-top:18px}
+ .portal .issue-preview .cm-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;position:sticky;bottom:0;background:var(--panel);padding:6px 0}
+ .portal [role=dialog] .max-h-\[80vh\]{max-height:calc(100dvh - 135px);padding:16px}
+ .portal .owner-request .request-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal .owner-request .request-actions button:nth-child(2){grid-column:1/-1}
+ .portal .owner-request .request-actions .primary{gap:6px}
+ .portal #designer{padding-top:24px}
+ .portal .studio-types button{min-height:44px}
+ .portal .qr-link button{min-width:44px;min-height:44px;display:grid;place-items:center}
+}
+@media(max-width:600px){
+ .portal .owner-tools{display:grid;grid-template-columns:1fr 1fr}
+ .portal .owner-tools .install-action{grid-column:1/-1}
+ .portal .owner-tools:has(.install-action):has(>button:nth-child(4):last-child){grid-template-columns:repeat(3,1fr)}
+ .portal .owner-tools button{padding:0 5px;line-height:1.25}
+ .portal .owner-request .request-actions>*{font-size:13px;padding:0 6px}
+ .portal .login-layout{padding:22px 0}
+ .portal .login-form .portal-icon{margin-bottom:14px;width:42px;height:42px;padding:10px}
+ .portal .login-form h1{font-size:30px;margin-bottom:10px}
+ .portal .login-form p{font-size:14px}
+ .portal .login-form input{height:50px}
+ .portal .issue-preview .cm-btn{padding:0 8px;font-size:13px}
+ .portal .admin-view>.grid .uppercase{font-size:10px}
+}
+@media(max-width:359px){
+ .portal .owner-request .grid-cols-2{grid-template-columns:1fr}
+ .portal .owner-tools button svg:not(.install-action svg){display:none}
+ .portal .owner-nav a{font-size:11px}
+}
+@media(display-mode:standalone){
+ .portal .cm-header{padding-top:env(safe-area-inset-top)}
+}
+@media print{.portal:has(.owner-nav){padding:0}}
+.mobile-filter,.owner-more{display:none}
+@media(max-width:1023px){
+ .owner-top>div:first-child{display:flex;align-items:center;justify-content:space-between}
+ .owner-more{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 15px;font-size:14px}
+ .owner-more span{color:var(--accent)}
+ .portal .owner-tools:not(.expanded)>button:not(.install-action){display:none}
+ .portal .owner-tools:not(.expanded):has([role=dialog]) [role=dialog] button{display:flex}
+ .portal .owner-queue .owner-filters{display:none}
+ .portal .owner-queue .queue-controls{display:grid;grid-template-columns:minmax(0,1fr) 115px;gap:9px}
+ .portal .queue-controls>div:first-child{min-width:0}
+ .portal .admin-view .mobile-filter{display:block;min-width:0;color:var(--accent);font-weight:600;padding:0 7px;border-radius:12px;border:1px solid var(--line);font-size:16px;background:var(--panel)}
+ .portal .owner-top{margin-bottom:14px}
+ .portal .owner-request .request-actions button:nth-child(2){grid-column:1/-1;order:0;grid-row:1}
+ .portal .owner-request .request-actions button:first-child:nth-last-child(3){grid-row:2}
+ .portal .owner-request .request-actions button:last-child:nth-child(3){grid-row:2}
+ .portal .admin-view>.grid>div{padding:10px}
+ .portal .admin-view>.grid>div>div:first-child{margin:0}
+ .portal .owner-request .request-actions{scroll-margin-bottom:100px}
+ html:has(.owner-nav){scroll-padding-bottom:100px}
+}
+@media(max-width:359px){
+ .portal .owner-queue .queue-controls{grid-template-columns:minmax(0,1fr) 102px}
+ .portal .owner-queue input{padding-right:4px}
+}
