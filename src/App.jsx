@@ -26,8 +26,14 @@ import { ThemeProvider } from './context/ThemeContext';
 function Shell() {
   const {pathname} = useLocation();
   const user=useAccount()
+  const needsSession=/^\/(admin(?:\/|$)|platform\/?$|card\/MEM)/i.test(pathname)
+  const [failed,fail]=useState(false)
+  useEffect(()=>{
+    if(needsSession&&user===undefined)restoreAccount().catch(()=>fail(true))
+  },[needsSession,user])
   const home = pathname === '/';
   useEffect(() => { if (!home) window.scrollTo(0,0) }, [pathname,home]);
+  if(needsSession&&user===undefined)return <div className="p-8" role="status">{failed?<button onClick={()=>window.location.reload()}>Connection interrupted. Tap to retry.</button>:'Opening CardMaker…'}</div>
   return (
         <div className={home ? "" : "cm portal"}>
           {!home && <Header />}
@@ -75,9 +81,5 @@ function Shell() {
 }
 
 export default function App() {
-  const user=useAccount()
-  const [failed,fail]=useState(false)
-  useEffect(()=>{restoreAccount().catch(()=>fail(true))},[])
-  if(user===undefined)return <div className="p-8">{failed?<button onClick={()=>window.location.reload()}>Connection interrupted. Tap to retry.</button>:'Opening CardMaker…'}</div>
   return <ThemeProvider><Router><Shell /></Router></ThemeProvider>;
 }

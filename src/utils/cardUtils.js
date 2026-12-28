@@ -1,4 +1,3 @@
-import jsPDF from 'jspdf';
 
 /**
  * Generates a unique Member ID in format: SR-YYYY-XXXXX
@@ -43,6 +42,7 @@ export async function downloadCardAsPdf(element, memberId = 'MEMBER') {
     const dataUrl = canvas.toDataURL('image/png');
     // A full sheet prevents "fit to paper" from enlarging a wallet-size PDF.
     const width = 85.6, height = 53.98;
+    const {jsPDF}=await import('jspdf');
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',

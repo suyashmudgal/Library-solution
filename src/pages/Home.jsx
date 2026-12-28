@@ -79,7 +79,7 @@ export default function Home(){
     <footer><div className="cm-wrap">
       <div className="cm-contact"><h2>Bring CardMaker to your business.</h2><a className="cm-btn primary" href={'mailto:'+email}><Mail size={17}/>{email}</a></div>
       <div className="cm-bottom"><Brand/><Link to="/status">Check status</Link><Link to="/admin">Admin login</Link>
-      <div>Created by the team at <img src="/rangzip.png" width="42" height="42" alt=""/> <strong>RangZip</strong></div></div>
+      <div>Created by the team at <img loading="lazy" decoding="async" fetchPriority="low" src="/rangzip.png" width="42" height="42" alt=""/> <strong>RangZip</strong></div></div>
     </div></footer>
   </div>
 }

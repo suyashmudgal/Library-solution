@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
-import jsPDF from 'jspdf';
 import { toPng } from 'html-to-image';
 import Button from '../components/Button';
 import {Printer, Download, Copy, Check} from 'lucide-react';
@@ -85,6 +84,7 @@ export default function AdminQrPoster() {
       });
 
       // Standard A4 portrait: 210mm x 297mm
+      const {jsPDF}=await import('jspdf');
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',

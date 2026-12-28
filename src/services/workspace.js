@@ -13,6 +13,7 @@ export const isAdminAuthenticated=()=>account?.role==='owner' && !!account.desig
 export async function api(path,body){
   const res=await fetch('/api/'+path,{
     method:body?'POST':'GET',cache:'no-store',
+    signal:AbortSignal.timeout?.(body?30000:15000),
     headers:{'Content-Type':'application/json','X-Workspace':account?.id||''},
     body:body?JSON.stringify(body):undefined
   })
