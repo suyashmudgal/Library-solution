@@ -39,7 +39,8 @@ for(const engine of ['SQLite','Postgres'])test(engine+' workspaces, onboarding, 
   await platform('login',{username:'rangzip',password})
   const {code}=await platform('invite',{})
   const signup={code,username:'newowner',password:'example-only-2026'}
-  await guest('signup',signup)
+  await guest('signup',{...signup,code:'wrong'},400)
+  await guest('signup',{...signup,code:'https://example.org/admin/login?signup#invite='+code})
   await guest('signup',signup,403)
   const invited=client()
   assert.equal((await invited('login',signup)).role,'owner')

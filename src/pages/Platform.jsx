@@ -30,9 +30,9 @@ export default function Platform(){
       <p>Send this code to one owner only. It works once.</p>
       <code style={{overflowWrap:'anywhere'}}>{created.code}</code>
       <button className="cm-btn primary" onClick={async()=>{
-        try{await navigator.clipboard.writeText(login+'?signup\nInvite code: '+created.code);copy(true)}
+        try{await navigator.clipboard.writeText(login+'?signup#invite='+created.code);copy(true)}
         catch{report('Copy the code above and open Create account from Admin login.')}
-      }}>{copied?'Copied':'Copy signup link and code'}</button>
+      }}>{copied?'Copied':'Copy private signup link'}</button>
       <button className="cm-btn" onClick={()=>show(null)}>Done</button>
     </div>:created?<div className="portal-box issued-login">
       <strong>Save these login details now</strong>

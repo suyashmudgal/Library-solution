@@ -10,8 +10,8 @@ export default function AdminLogin() {
   const [show,reveal] = useState(false);
   const account=useAccount();
   const location = useLocation();
-  const [signup,setSignup]=useState(location.search==='?signup')
-  const [code,setCode]=useState('')
+  const [signup,setSignup]=useState(new URLSearchParams(location.search).has('signup'))
+  const [code,setCode]=useState(()=>new URLSearchParams(location.hash.slice(1)).get('invite')||'')
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -19,6 +19,7 @@ export default function AdminLogin() {
 
   const from = location.state?.from?.pathname || '/admin';
 
+  if(account && signup)return <section className="portal-narrow"><h1>Already signed in</h1><p>Open this private invitation in a separate browser or sign out first. Share it only with the intended owner.</p><Link to="/admin">Return to dashboard</Link></section>
   if(account) return <Navigate to={account.role==='platform'?'/platform':account.design?from:'/admin/setup'} replace/>
   async function handleLogin(e){
     e.preventDefault()
