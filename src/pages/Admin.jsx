@@ -43,6 +43,15 @@ export default function Admin() {
   const [selectedMember, setSelectedMember] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('PENDING');
+  const [pageIndex,setPageIndex]=useState(0)
+  const [desktop,setDesktop]=useState(()=>window.matchMedia('(min-width: 1024px)').matches)
+  useEffect(()=>{
+    const media=window.matchMedia('(min-width: 1024px)')
+    const resize=()=>setDesktop(media.matches)
+    media.addEventListener('change',resize)
+    return ()=>media.removeEventListener('change',resize)
+  },[])
+  useEffect(()=>setPageIndex(0),[activeTab,searchQuery])
   const [more,setMore] = useState(false);
   const [approval, preview] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
@@ -194,6 +203,13 @@ export default function Admin() {
     return true;
   });
 
+  const pageSize=25
+  const page=Math.min(pageIndex,Math.max(0,Math.ceil(filteredMembers.length/pageSize)-1))
+  const rows=filteredMembers.slice(page*pageSize,(page+1)*pageSize)
+  function turnPage(next){
+    setPageIndex(next)
+    document.querySelector('.admin-view .mobile-filter')?.parentElement?.scrollIntoView({block:'center'})
+  }
   return (
     <div className="admin-view flex-1 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
       {approval && <IssueCard member={approval} onClose={()=>preview(null)} onApprove={issueCard}/>}
@@ -427,19 +443,16 @@ export default function Admin() {
         ) : (
           <>
             {/* Desktop Table */}
-            <div className="hidden lg:block">
+            {desktop?<div>
               <AdminTable
-                members={filteredMembers}
+                members={rows}
                 onViewDetails={(m) => setSelectedMember(m)}
                 onApprove={handleApprove}
                 onReject={handleReject} onDelete={handleDelete}
                 isProcessing={Boolean(processingId)}
               />
-            </div>
-
-            {/* Mobile / Tablet Stacked Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:hidden gap-4">
-              {filteredMembers.map((m) => (
+            </div>:<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {rows.map((m) => (
                 <RequestCard
                   key={m.memberId}
                   member={m}
@@ -449,7 +462,12 @@ export default function Admin() {
                   isProcessing={processingId === m.memberId}
                 />
               ))}
-            </div>
+            </div>}
+            {filteredMembers.length>pageSize&&<div className="flex items-center justify-between gap-2 mt-5 text-sm">
+              <button className="cm-btn" disabled={!page} onClick={()=>turnPage(page-1)}>Previous</button>
+              <span aria-live="polite">{page*pageSize+1}–{page*pageSize+rows.length} of {filteredMembers.length}</span>
+              <button className="cm-btn" disabled={(page+1)*pageSize>=filteredMembers.length} onClick={()=>turnPage(page+1)}>Next</button>
+            </div>}
           </>
         )}
       </div>
