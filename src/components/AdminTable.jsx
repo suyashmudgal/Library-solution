@@ -17,9 +17,9 @@ export default function AdminTable({
     <div className="w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
       <table className="w-full text-left border-collapse text-xs sm:text-sm">
         <thead>
-          <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+          <tr className="border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
             <th className="py-3 px-4">Member ID</th>
-            <th className="py-3 px-4">Student Name</th>
+            <th className="py-3 px-4">Member name</th>
             <th className="py-3 px-4">Mobile</th>
             {showSeat && <th className="py-3 px-4">Seat</th>}
             <th className="py-3 px-4">Plan</th>
@@ -148,3 +148,4 @@ export default function AdminTable({
     </div>
   );
 }
+

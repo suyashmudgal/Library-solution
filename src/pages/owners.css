@@ -20,3 +20,22 @@
 .portal .org-actions{display:flex;gap:8px;flex-wrap:wrap}
 .portal .org-actions .cm-btn{font-size:13px;padding:0 14px}
 @media(max-width:580px){.portal .org-row{align-items:flex-start;flex-direction:column}}
+
+/* Owner dashboard */
+.portal .admin-view thead tr,.portal .admin-view thead tr:hover{background:color-mix(in srgb,var(--fg) 6%,var(--panel));color:var(--fg)}
+.portal .admin-view thead th{color:color-mix(in srgb,var(--fg) 80%,var(--panel));letter-spacing:.055em;font-size:11px;padding:15px 12px;white-space:nowrap}
+.portal .admin-view tbody td{padding:16px 12px;vertical-align:middle}
+.portal .admin-view tbody tr:hover{background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.portal .admin-view table{font-variant-numeric:tabular-nums}
+.portal .admin-view tbody td:first-child{font-size:12px;color:var(--muted)}
+.portal .admin-view .owner-top{padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.portal .admin-view .cursor-pointer.bg-white{box-shadow:none;border-radius:18px}
+.portal .admin-view .cursor-pointer.bg-white[class*="ring-2"]{background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-color:var(--accent)}
+.portal .admin-view button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.portal .admit-poster strong{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:700px){
+.portal .request .cm-actions .primary{width:100%;min-height:50px}
+.portal .admin-view button{min-height:42px}
+.portal .admin-view .owner-top{margin-bottom:14px;padding-bottom:14px}
+.portal .request .portal-box{padding:14px}
+}
