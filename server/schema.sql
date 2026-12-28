@@ -1,0 +1,25 @@
+BEGIN;
+CREATE SCHEMA IF NOT EXISTS cardmaker;
+REVOKE ALL ON SCHEMA cardmaker FROM PUBLIC;
+CREATE TABLE IF NOT EXISTS cardmaker.accounts (
+  rowid BIGINT GENERATED ALWAYS AS IDENTITY,
+  id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL,
+  role TEXT NOT NULL CHECK(role IN ('owner','platform')),
+  salt TEXT NOT NULL, password BYTEA NOT NULL,
+  design TEXT, enabled INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS cardmaker.sessions (
+  token TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES cardmaker.accounts(id),
+  expires BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS cardmaker.requests (
+  rowid BIGINT GENERATED ALWAYS AS IDENTITY,
+  id TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES cardmaker.accounts(id),
+  ticket TEXT UNIQUE NOT NULL, form TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'PENDING', issued TEXT
+);
+CREATE INDEX IF NOT EXISTS by_owner ON cardmaker.requests(account,rowid DESC);
+ALTER TABLE cardmaker.accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardmaker.sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardmaker.requests ENABLE ROW LEVEL SECURITY;
+COMMIT;

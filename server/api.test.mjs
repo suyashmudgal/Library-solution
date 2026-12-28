@@ -3,11 +3,21 @@ import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {createApi} from './api.mjs'
 
-test('separate workspaces, onboarding, approval, snapshots and access revocation',async t=>{
-  const app=createApi(':memory:')
+import {PGlite} from '@electric-sql/pglite'
+import {readFileSync} from 'node:fs'
+import {postgresApi} from './postgres.mjs'
+
+async function setupPostgres(){
+  const db=new PGlite()
+  await db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'))
+  return {app:postgresApi({query:db.query.bind(db),end:()=>db.close()}),db}
+}
+
+for(const engine of ['SQLite','Postgres'])test(engine+' workspaces, onboarding, approval, snapshots and access revocation',async t=>{
+  const {app,db}=engine==='SQLite'?{app:createApi(':memory:')}:await setupPostgres()
   const server=createServer(app.middleware)
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-  t.after(()=>{server.close();app.close()})
+  t.after(()=>{server.close();return app.close()})
   const origin='http://127.0.0.1:'+server.address().port
   function client(){
     let cookie='',id=''
@@ -55,6 +65,16 @@ test('separate workspaces, onboarding, approval, snapshots and access revocation
   assert.equal(result.design.brand,'First')
   assert.equal(result.status,'APPROVED')
   assert.equal(result.mobile,undefined)
+  if(db){
+    await db.query("INSERT INTO cardmaker.requests(id,account,ticket,form,status,issued) SELECT 'test'||n,account,'receipt'||n,form,status,issued FROM cardmaker.requests CROSS JOIN generate_series(1,599) AS n WHERE id=$1",[memberId])
+    const list=await a('members')
+    assert.equal(list.length,600)
+    const bytes=Buffer.byteLength(JSON.stringify(list))
+    t.diagnostic('600 member dashboard response in bytes: '+bytes)
+    assert.ok(bytes<300000)
+    assert.equal((await b('members')).length,0)
+    await db.query("DELETE FROM cardmaker.requests WHERE id LIKE 'test%'")
+  }
   await a('logout',{})
   await a('members',null,401)
   assert.equal((await a('login',first)).design.brand,'Updated')
