@@ -15,6 +15,7 @@ export default function Designer({setup=false}){
   const svg=useRef(null)
   const file=useRef(null)
   const [active,select]=useState(1)
+  const [sampleName,setSampleName]=useState('')
   function position(values){
     change({layout:design.layout.map((point,i)=>i===active?point.map((v,j)=>values[j]??v):point)})
   }
@@ -115,7 +116,7 @@ export default function Designer({setup=false}){
           if(!design.art)return
           const r=svg.current.getBoundingClientRect()
           position([Math.min(510,Math.max(0,Math.round((e.clientX-r.left)*540/r.width))),Math.min(338,Math.max(20,Math.round((e.clientY-r.top)*342/r.height)))])
-        }}><Pass data={{...design,brand:design.brand || 'Organisation'}} svgRef={svg}/></div>
+        }}><Pass data={{...design,name:sampleName.trim()||design.name,brand:design.brand || 'Organisation'}} svgRef={svg}/></div>
         <p>Preview · Member details come from the admission form</p>
       </div>
       <div className="cm-fields">
@@ -126,6 +127,8 @@ export default function Designer({setup=false}){
         <p>Landscape image with your logo and labels. Remove personal details first. This artwork appears on every new card.</p>
         {design.art?<fieldset className="template-tools">
           <legend>Place member details</legend>
+          <label>Preview name only<input placeholder="Try a member name" maxLength={100} value={sampleName} onChange={e=>setSampleName(e.target.value)}/></label>
+          <p>Tap the card to position the selected field. Each approved card uses the member’s own details.</p>
           <label>Choose a field, then tap its position on the preview
             <select value={active} onChange={e=>select(Number(e.target.value))}>{['Organisation','Name','Member ID','Plan','Joining date','Valid until'].map((v,i)=><option key={v} value={i}>{v}</option>)}</select>
           </label>
