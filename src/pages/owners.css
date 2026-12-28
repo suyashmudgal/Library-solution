@@ -71,3 +71,9 @@
 .portal .sheet-settings summary{cursor:pointer}
 .portal .sheet-settings [role=alert]{color:var(--accent)}
 .portal .sheets-trigger{width:100%;margin-bottom:16px}
+.member-ledger{overflow:auto;max-width:100%;overscroll-behavior-x:contain;border-radius:14px;border:1px solid #8884}
+.member-ledger table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:14px}
+.member-ledger :is(th,td){padding:14px;border-right:1px solid #8883;border-bottom:1px solid #8883;white-space:nowrap}
+.member-ledger :is(th,td):first-child{position:sticky;left:0;background:var(--panel,#fff);max-width:135px;white-space:normal;overflow-wrap:anywhere}
+.member-ledger button{cursor:pointer;text-align:left}
+.member-ledger tbody tr:hover{background:#8454ff16}

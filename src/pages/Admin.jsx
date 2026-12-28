@@ -44,6 +44,11 @@ export default function Admin() {
   const [processingId, setProcessingId] = useState(null);
   const [selectedMember, setSelectedMember] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const columns=[['name','Name'],['status','Decision'],['cardStatus','Card'],['mobile','Mobile'],['membershipPlan','Plan'],
+    ['feePaid','Fee',formatCurrency],['seatNumber','Seat'],['joiningDate','Joined',formatDate],['validTill','Valid till',formatDate],
+    ['paymentDate','Payment date',formatDate],['fatherName','Guardian'],['memberId','Member ID']]
+  const [grid,setGrid]=useState(false)
+  const [order,setOrder]=useState(null)
   const [activeTab, setActiveTab] = useState('PENDING');
   const [pageIndex,setPageIndex]=useState(0)
   const [sheet,setSheet]=useState(false)
@@ -220,6 +225,10 @@ export default function Admin() {
   });
 
   const pageSize=25
+  if(grid && order) {
+    const compare=new Intl.Collator('en',{numeric:true,sensitivity:'base'})
+    filteredMembers.sort((a,b)=>order.dir*compare.compare(a[order.key]??'',b[order.key]??''))
+  }
   const page=Math.min(pageIndex,Math.max(0,Math.ceil(filteredMembers.length/pageSize)-1))
   const rows=filteredMembers.slice(page*pageSize,(page+1)*pageSize)
   function turnPage(next){
@@ -386,7 +395,14 @@ export default function Admin() {
           <FileSpreadsheet size={18}/> Excel sheet
         </button>
       </div>
-      <Sheets owner={owner}/>
+      <details className="mb-4 text-sm"><summary className="cursor-pointer">Optional Google Sheets sync</summary><Sheets owner={owner}/></details>
+      <div className="grid grid-cols-2 mb-3 gap-2">
+        {['Applications','Member sheet'].map((label,i)=><button key={label} aria-pressed={grid===!!i}
+          className={'cm-btn '+(grid===!!i?'primary':'')} onClick={()=>{
+            setGrid(!!i);setActiveTab(i?'ALL':'PENDING');setSearchQuery('');setOrder(null);setPageIndex(0);loadMembers(false)
+          }}>{label}</button>)}
+      </div>
+      {grid&&<p className="text-sm mb-4">Saved automatically · Tap a name for details or swipe across for more columns.</p>}
       <Modal isOpen={sheet} title="Download Excel sheet" subtitle={owner.design.brand} onClose={()=>setSheet(false)}>
         <div className="grid gap-3">
           <p>Includes mobile numbers and payment details. Keep the downloaded file private.</p>
@@ -474,7 +490,14 @@ export default function Admin() {
         ) : (
           <>
             {/* Desktop Table */}
-            {desktop?<div>
+            {grid?<div className="member-ledger" tabIndex={0} role="region" aria-label="Member sheet">
+              <table><thead><tr>{columns.map(([k,label])=><th key={k} scope="col" aria-sort={order?.key===k?(order.dir===1?'ascending':'descending'):'none'}>
+                <button onClick={()=>{setOrder({key:k,dir:order?.key===k?-order.dir:1});setPageIndex(0)}}>{label} {order?.key===k?(order.dir===1?'↑':'↓'):'↕'}</button>
+              </th>)}</tr></thead>
+              <tbody>{rows.map(m=><tr key={m.memberId}>{columns.map(([k,,fmt])=>
+                <td key={k}>{k==='name'?<button className="font-bold underline" onClick={()=>setSelectedMember(m)}>{m.name}</button>
+                  :m[k]==null||m[k]===''?'—':fmt?fmt(m[k]):m[k]}</td>)}</tr>)}</tbody></table>
+            </div>:desktop?<div>
               <AdminTable
                 members={rows}
                 onViewDetails={(m) => setSelectedMember(m)}
