@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>PassKite</title>
+  <path d="M5 52Q12 53 16 47L24 38" stroke="#5182ff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M6 25Q3 22 7 20L51 4Q59 1 57 10L46 55Q45 61 40 58L17 46Z" fill="#4263ff"/>
+  <path d="M6 25Q3 22 7 20L51 4Q55 2.5 56.5 5L17 46Z" fill="#70bcff"/>
+  <path d="M17 46L56.5 5L31 51Z" fill="#3146dc"/>
+  <path d="M18 29L27 38L45 18" stroke="white" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
