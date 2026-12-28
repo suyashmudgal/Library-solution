@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   Search,
   RefreshCw,
+  FileSpreadsheet,
   LogOut,
   Check,
   X,
@@ -44,6 +45,20 @@ export default function Admin() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('PENDING');
   const [pageIndex,setPageIndex]=useState(0)
+  const [sheet,setSheet]=useState(false)
+  const [exporting,setExporting]=useState(false)
+  async function exportRows(records){
+    if(exporting||!records.length)return
+    setExporting(true)
+    try{
+      const {downloadSheet}=await import('../utils/memberSheet')
+      await downloadSheet(records,owner.design.brand)
+      setSheet(false)
+      showToast('Excel download started.')
+    }catch{
+      showToast('Could not download the sheet. Please retry.','error')
+    }finally{setExporting(false)}
+  }
   const [desktop,setDesktop]=useState(()=>window.matchMedia('(min-width: 1024px)').matches)
   useEffect(()=>{
     const media=window.matchMedia('(min-width: 1024px)')
@@ -364,6 +379,20 @@ export default function Admin() {
       </div>
 
       {/* Main Section: Membership Requests */}
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <strong>{members.length} applications</strong>
+        <button className="cm-btn" disabled={loading||!members.length} onClick={()=>setSheet(true)}>
+          <FileSpreadsheet size={18}/> Excel sheet
+        </button>
+      </div>
+      <Modal isOpen={sheet} title="Download Excel sheet" subtitle={owner.design.brand} onClose={()=>setSheet(false)}>
+        <div className="grid gap-3">
+          <p>Includes mobile numbers and payment details. Keep the downloaded file private.</p>
+          <button className="cm-btn primary" disabled={exporting} onClick={()=>exportRows(members)}>All applications ({members.length})</button>
+          <button className="cm-btn" disabled={exporting||!filteredMembers.length} onClick={()=>exportRows(filteredMembers)}>Current filter ({filteredMembers.length})</button>
+          <p role="status">{exporting?'Preparing Excel file…':'Includes matching records across all pages.'}</p>
+        </div>
+      </Modal>
       <div className="owner-queue bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs">
         {/* Controls: Search & Tabs */}
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-100">
