@@ -14,6 +14,13 @@ export function Pass({data,member,svgRef}) {
     ['JOINING DATE',member ? formatDate(member.joiningDate,'short') : '01 Jan 2026'],
     ['VALID UNTIL',member ? formatDate(member.validTill,'short') : '31 Mar 2026']
   ]
+  if(data.art)return <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 342" width="540" height="342" role="img" aria-label={brand+' membership card'} style={{width:'100%',height:'auto',display:'block'}} fontFamily="Arial, sans-serif">
+    <image href={data.art} width="540" height="342"/>
+    {[brand,name,...fields.map(f=>f[1])].map((value,i)=>{
+      const [x,y,size]=data.layout[i]
+      return size>0&&<text key={i} x={x} y={y} fill={color} fontWeight="bold" fontSize={Math.min(size,(535-x)/(Math.max(1,value.length)*.68))}>{value}</text>
+    })}
+  </svg>
   return <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 342" width="540" height="342" role="img"
     aria-label={brand+' '+(member?'':'sample ')+'membership card'} style={{width:'100%',height:'auto',display:'block'}} fontFamily="Arial, sans-serif">
     <defs>

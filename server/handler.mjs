@@ -16,7 +16,19 @@ function design(input){
   check(input && /^#[a-f0-9]{6}$/i.test(input.color) && ['Wave','Orbit','Ribbon'].includes(input.pattern))
   const logo=input.logo||''
   check(!logo || /^data:image\/webp;base64,[a-zA-Z0-9+/=]{1,16000}$/.test(logo))
-  return {brand:field(input.brand,40),plan:field(input.plan,22),pattern:input.pattern,color:input.color,logo,
+  const custom={}
+  if(input.art){
+    check(typeof input.art==='string' && /^data:image\/(webp|jpeg);base64,[a-zA-Z0-9+/=]{1,120000}$/.test(input.art),'Invalid card image')
+    check(Array.isArray(input.layout)&&input.layout.length===6)
+    custom.art=input.art
+    custom.layout=input.layout.map(point=>{
+      check(Array.isArray(point)&&point.length===3&&point.every(Number.isFinite))
+      const [x,y,size]=point
+      check(x>=0&&x<=510&&y>=0&&y<=342&&size>=0&&size<=36)
+      return [x,y,size]
+    })
+  }
+  return {brand:field(input.brand,40),plan:field(input.plan,22),pattern:input.pattern,color:input.color,logo,...custom,
     askSeat:input.askSeat===true,askGuardian:input.askGuardian===true}
 }
 function application(input,settings){
@@ -71,7 +83,7 @@ export function createHandler(db){
       if(req.headers.origin)check(new URL(req.headers.origin).host===req.headers.host,'Origin mismatch',403)
       let data=''
       req.setEncoding('utf8')
-      for await(const part of req){data+=part;check(data.length<30000)}
+      for await(const part of req){data+=part;check(data.length<(route==='design'?145000:30000))}
       try{input=JSON.parse(data)}catch{check(false)}
       check(input && typeof input==='object')
     }
@@ -115,7 +127,12 @@ export function createHandler(db){
     if(route==='join'){
       const org=await sql("SELECT id,design FROM accounts WHERE id=? AND role='owner' AND enabled=1").get(url.searchParams.get('org'))
       check(org?.design,'This admission link is unavailable.',404)
-      if(!post)return JSON.parse(org.design)
+      if(!post){
+        const profile=JSON.parse(org.design)
+        delete profile.art
+        delete profile.layout
+        return profile
+      }
       limit('join'+req.socket.remoteAddress,40)
       const memberId='MEM'+random(5).toUpperCase(),ticket=random()
       await sql('INSERT INTO requests(id,account,ticket,form) VALUES (?,?,?,?)').run(memberId,org.id,ticket,JSON.stringify(application(input,JSON.parse(org.design))))
