@@ -2,6 +2,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {randomBytes,scrypt,timingSafeEqual,createHash} from 'node:crypto'
 import {promisify} from 'node:util'
 import {mkdirSync} from 'node:fs'
+import {join} from 'node:path'
 import {calculateValidTill,determineCardStatus} from '../src/utils/dateUtils.js'
 
 const random = (n=20)=>randomBytes(n).toString('hex')
@@ -18,22 +19,24 @@ function design(input){
   check(input && /^#[a-f0-9]{6}$/i.test(input.color) && ['Wave','Orbit','Ribbon'].includes(input.pattern))
   const logo=input.logo||''
   check(!logo || /^data:image\/webp;base64,[a-zA-Z0-9+/=]{1,16000}$/.test(logo))
-  return {brand:field(input.brand,40),plan:field(input.plan,22),pattern:input.pattern,color:input.color,logo}
+  return {brand:field(input.brand,40),plan:field(input.plan,22),pattern:input.pattern,color:input.color,logo,
+    askSeat:input.askSeat===true,askGuardian:input.askGuardian===true}
 }
-function application(input){
+function application(input,settings){
   const {mobile,membershipPlan,joiningDate,paymentDate}=input
   const feePaid=Number(input.feePaid)
   check(/^[6-9]\d{9}$/.test(mobile) && ['1 Month','3 Months','6 Months','12 Months'].includes(membershipPlan))
   check([joiningDate,paymentDate].every(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))) && feePaid>0 && feePaid<1e9)
-  return {name:field(input.name,100),fatherName:field(input.fatherName||'—',100),
-    seatNumber:field(input.seatNumber||'—',30),mobile,membershipPlan,joiningDate,paymentDate,feePaid,
+  return {name:field(input.name,100),fatherName:settings.askGuardian?field(input.fatherName,100):'',
+    seatNumber:settings.askSeat?field(input.seatNumber,30):'',mobile,membershipPlan,joiningDate,paymentDate,feePaid,
     validTill:calculateValidTill(joiningDate,membershipPlan)}
 }
 
 export function createApi(file){
   if(!file){
-    mkdirSync('.cardmaker-private',{recursive:true})
-    file='.cardmaker-private/owners.sqlite'
+    const directory=process.env.CM_DATA_DIR || '.cardmaker-private'
+    mkdirSync(directory,{recursive:true})
+    file=join(directory,'owners.sqlite')
   }
   const db=new DatabaseSync(file)
   db.exec(`
@@ -123,7 +126,7 @@ export function createApi(file){
       if(!post)return JSON.parse(org.design)
       limit('join'+req.socket.remoteAddress,40)
       const memberId='MEM'+random(5).toUpperCase(),ticket=random()
-      sql('INSERT INTO requests(id,account,ticket,form) VALUES (?,?,?,?)').run(memberId,org.id,ticket,JSON.stringify(application(input)))
+      sql('INSERT INTO requests(id,account,ticket,form) VALUES (?,?,?,?)').run(memberId,org.id,ticket,JSON.stringify(application(input,JSON.parse(org.design))))
       return {ticket,memberId}
     }
     if(route==='receipt'&&!post){
@@ -134,6 +137,16 @@ export function createApi(file){
     if(current.role==='platform'){
       if(route==='owners'&&post)return provision(input.username)
       if(route==='owners')return sql("SELECT id,username,enabled,json_extract(design,'$.brand') brand FROM accounts WHERE role='owner' ORDER BY rowid DESC").all()
+      if(route==='reset-password'&&post){
+        const id=field(input.id,24)
+        const owner=sql("SELECT username FROM accounts WHERE id=? AND role='owner'").get(id)
+        check(owner,'Owner not found',404)
+        const password=randomBytes(15).toString('base64url'),salt=random()
+        const hash=await derive(password,salt,64)
+        sql('UPDATE accounts SET password=?,salt=? WHERE id=?').run(hash,salt,id)
+        sql('DELETE FROM sessions WHERE account=?').run(id)
+        return {username:owner.username,password}
+      }
       if(route==='access'&&post){
         const id=field(input.id,24)
         sql("UPDATE accounts SET enabled=? WHERE id=? AND role='owner'").run(input.enabled===true?1:0,id)
@@ -142,6 +155,7 @@ export function createApi(file){
       }
       check(false,'Owner login required',403)
     }
+    check(!['owners','access','reset-password'].includes(route),'Platform access required.',403)
     if(route==='design'&&post){
       const value=design(input)
       sql('UPDATE accounts SET design=? WHERE id=?').run(JSON.stringify(value),current.id)
@@ -179,5 +193,10 @@ export function createApi(file){
       res.end(JSON.stringify({error:err.status?err.message:'Request failed'}))
     }
   }
-  return {middleware,provision,close:()=>db.close()}
+  async function initialisePlatform(password){
+    if(sql("SELECT 1 FROM accounts WHERE role='platform'").get())return
+    if(!password || password.trim().length<20)throw new Error('Set CM_INITIAL_PASSWORD to a private password of at least 20 characters for the first start.')
+    await provision('rangzip','platform',password.trim())
+  }
+  return {middleware,provision,initialisePlatform,close:()=>db.close()}
 }

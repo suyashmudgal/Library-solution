@@ -16,7 +16,7 @@ export default function Platform(){
     report('')
     try{
       const data=await api(path,body)
-      if(path==='owners'){show(data);type('');copy(false)}
+      if(path==='owners'||path==='reset-password'){show(data);type('');copy(false);window.scrollTo(0,0)}
       list(await api('owners'))
     }catch(err){report(err.message)}
     finally{setBusy(false)}
@@ -43,7 +43,10 @@ export default function Platform(){
     {!owners.length&&<p>New owner accounts will appear here.</p>}
     {owners.map(o=><div className="org-row" key={o.id}>
       <div><strong>{o.brand || o.username}</strong><p>{o.username} · {!o.enabled?'Paused':o.brand?'Active':'Setup pending'}</p></div>
-      <button className="cm-btn" disabled={busy} onClick={()=>{if(confirm((o.enabled?'Pause access for ':'Restore access for ')+o.username+'?'))update('access',{id:o.id,enabled:!o.enabled})}}>{o.enabled?'Pause':'Restore'}</button>
+      <div className="org-actions">
+        <button className="cm-btn" disabled={busy||!!created} onClick={()=>{if(confirm('Replace the password and sign out '+o.username+' on all devices?'))update('reset-password',{id:o.id})}}>Reset password</button>
+        <button className="cm-btn" disabled={busy||!!created} onClick={()=>{if(confirm((o.enabled?'Pause access for ':'Restore access for ')+o.username+'?'))update('access',{id:o.id,enabled:!o.enabled})}}>{o.enabled?'Pause':'Restore'}</button>
+      </div>
     </div>)}
   </section>
 }

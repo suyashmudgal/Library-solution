@@ -470,7 +470,7 @@ export default function Admin() {
             {/* Member details Section */}
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-                Student Details
+                Member details
               </h4>
               <div className="grid grid-cols-2 gap-3.5 text-xs bg-white p-4 rounded-xl border border-slate-200/80">
                 <div>
@@ -481,14 +481,14 @@ export default function Admin() {
                     {selectedMember.name}
                   </span>
                 </div>
-                <div>
+                {selectedMember.fatherName && <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-medium">
-                    Father's Name
+                    Parent or guardian
                   </span>
                   <span className="font-semibold text-slate-800">
                     {selectedMember.fatherName || '-'}
                   </span>
-                </div>
+                </div>}
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-medium">
                     Mobile Number
@@ -497,14 +497,14 @@ export default function Admin() {
                     +91 {selectedMember.mobile}
                   </span>
                 </div>
-                <div>
+                {selectedMember.seatNumber && <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-medium">
                     Seat Number
                   </span>
                   <span className="font-bold text-slate-900">
                     Seat #{selectedMember.seatNumber}
                   </span>
-                </div>
+                </div>}
               </div>
             </div>
 

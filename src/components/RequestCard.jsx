@@ -35,16 +35,14 @@ export default function RequestCard({
             <h4 className="text-base font-bold text-slate-900 leading-snug">
               {member.name}
             </h4>
-            <p className="text-xs text-slate-500">
-              S/O: <span className="text-slate-700 font-medium">{member.fatherName}</span>
-            </p>
+            {member.fatherName && <p className="text-xs text-slate-500">Guardian · {member.fatherName}</p>}
           </div>
-          <div className="text-right">
+          {member.seatNumber && <div className="text-right">
             <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg">
               <Armchair className="w-3.5 h-3.5 text-slate-500" />
               Seat {member.seatNumber}
             </span>
-          </div>
+          </div>}
         </div>
 
         {/* Quick Details Chips */}

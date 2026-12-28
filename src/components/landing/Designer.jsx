@@ -22,8 +22,8 @@ export default function Designer({setup=false}){
     if(!design.brand.trim() || !design.plan.trim())return notify('Enter a name and card title.')
     busy(true)
     try{
-      const {brand,plan,pattern,color,logo}=design
-      await saveOrganisation({brand,plan,pattern,color,logo})
+      const {brand,plan,pattern,color,logo,askSeat,askGuardian}=design
+      await saveOrganisation({brand,plan,pattern,color,logo,askSeat,askGuardian})
       navigate('/admin',{replace:true})
     }catch(err){notify(err.message)}
     finally{busy(false)}
@@ -91,6 +91,11 @@ export default function Designer({setup=false}){
           <input hidden ref={file} type="file" accept="image/jpeg,image/png,image/webp" onChange={upload}/>
           <button onClick={()=>{setDesign({...selectedDesign(),brand:setup?design.brand:selectedDesign().brand});notify('Preview reset. Save to keep this change.')}}><RotateCcw size={15}/> Reset</button>
         </div>
+        <fieldset className="org-options">
+          <legend>Extra fields on your admission form</legend>
+          <label><input type="checkbox" checked={!!design.askSeat} onChange={e=>change({askSeat:e.target.checked})}/> Seat number</label>
+          <label><input type="checkbox" checked={!!design.askGuardian} onChange={e=>change({askGuardian:e.target.checked})}/> Parent or guardian name</label>
+        </fieldset>
         <div className="cm-row">
           <button className="cm-btn primary" disabled={working} onClick={save}><Save size={16}/> {working?'Saving…':setup?'Finalise & open dashboard':'Save design'}</button>
           <button className="cm-btn" onClick={download}><Download size={16}/> Sample SVG</button>

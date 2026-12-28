@@ -6,13 +6,13 @@ import { calculateValidTill, formatDate, getTodayDateString } from '../utils/dat
 import { User, Armchair, Calendar, CreditCard } from 'lucide-react';
 
 const PLAN_OPTIONS = [
-  { value: '1 Month', label: '1 Month (Standard)', standardFee: 800 },
-  { value: '3 Months', label: '3 Months (Quarterly)', standardFee: 2100 },
-  { value: '6 Months', label: '6 Months (Half-Yearly)', standardFee: 3800 },
-  { value: '12 Months', label: '12 Months (Annual - Best Value)', standardFee: 7200 },
+  { value: '1 Month', label: '1 Month (Standard)' },
+  { value: '3 Months', label: '3 Months (Quarterly)' },
+  { value: '6 Months', label: '6 Months (Half-Yearly)' },
+  { value: '12 Months', label: '12 Months (Annual)' },
 ];
 
-export default function MembershipForm({ onSubmit, isSubmitting = false }) {
+export default function MembershipForm({ profile, onSubmit, isSubmitting = false }) {
   const today = getTodayDateString();
 
   const [formData, setFormData] = useState({
@@ -21,7 +21,7 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
     mobile: '',
     seatNumber: '',
     membershipPlan: '1 Month',
-    feePaid: '800',
+    feePaid: '',
     paymentDate: today,
     joiningDate: today,
   });
@@ -32,14 +32,11 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
   // Auto-calculated Valid Till
   const calculatedValidTill = calculateValidTill(formData.joiningDate, formData.membershipPlan);
 
-  // When plan changes, suggest standard fee if user hasn't heavily customized
   const handlePlanChange = (e) => {
     const selectedPlan = e.target.value;
-    const planObj = PLAN_OPTIONS.find((p) => p.value === selectedPlan);
     setFormData((prev) => ({
       ...prev,
       membershipPlan: selectedPlan,
-      feePaid: planObj ? String(planObj.standardFee) : prev.feePaid,
     }));
     if (errors.membershipPlan) {
       setErrors((prev) => ({ ...prev, membershipPlan: '' }));
@@ -82,7 +79,7 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
 
       case 'fatherName':
         if (!value || !value.trim()) {
-          errorMsg = "Father's name is required";
+          errorMsg = "Parent or guardian name is required";
         }
         break;
 
@@ -135,9 +132,9 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
   const validateAll = () => {
     const fields = [
       'name',
-      'fatherName',
+      ...(profile.askGuardian ? ['fatherName'] : []),
       'mobile',
-      'seatNumber',
+      ...(profile.askSeat ? ['seatNumber'] : []),
       'membershipPlan',
       'feePaid',
       'paymentDate',
@@ -152,7 +149,7 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
         newErrors.name = 'Full name is required';
         isValid = false;
       } else if (field === 'fatherName' && (!val || !val.trim())) {
-        newErrors.fatherName = "Father's name is required";
+        newErrors.fatherName = "Parent or guardian name is required";
         isValid = false;
       } else if (field === 'mobile' && (!val || !/^[6-9]\d{9}$/.test(val))) {
         newErrors.mobile = 'Enter a valid 10-digit Indian mobile number';
@@ -208,7 +205,7 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Member details</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Personal and seat information</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Personal and contact information</p>
           </div>
         </div>
 
@@ -225,8 +222,8 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
             autoComplete="name"
           />
 
-          <Input
-            label="Father's Name"
+          {profile.askGuardian && <Input
+            label="Parent or guardian name"
             name="fatherName"
             placeholder="e.g. Ramesh Chandra Mudgal"
             value={formData.fatherName}
@@ -234,7 +231,7 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
             onBlur={() => handleBlur('fatherName')}
             error={touched.fatherName ? errors.fatherName : ''}
             required
-          />
+          />}
 
           <Input
             label="Mobile Number"
@@ -252,7 +249,7 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
             autoComplete="tel"
           />
 
-          <Input
+          {profile.askSeat && <Input
             label="Seat Number"
             name="seatNumber"
             placeholder="e.g. A-14, B-08, or 25"
@@ -263,7 +260,7 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
             icon={Armchair}
             required
             helperText="Check seat label assigned at reception"
-          />
+          />}
         </div>
       </div>
 
@@ -295,14 +292,14 @@ export default function MembershipForm({ onSubmit, isSubmitting = false }) {
             label="Fee Paid"
             name="feePaid"
             type="number"
-            placeholder="800"
+            placeholder="Amount"
             value={formData.feePaid}
             onChange={handleChange}
             onBlur={() => handleBlur('feePaid')}
             error={touched.feePaid ? errors.feePaid : ''}
             prefix="₹"
             required
-            helperText="Amount paid directly to study room desk"
+            helperText="Enter the amount paid to your organisation"
           />
 
           <Input

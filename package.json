@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "start": "node server/start.mjs",
+    "test": "node --test server/api.test.mjs",
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",

@@ -41,6 +41,6 @@ export default function Register({ isFromQr = false }) {
     <p>Enter your details for review. You’ll be able to download your card here once the admin approves.</p>
     <div className="progress-steps"><b>01 &nbsp; Details</b><span>02 &nbsp; Review</span><span>03 &nbsp; Card</span></div>
     {errorMessage && <p role="alert">{errorMessage}</p>}
-    <MembershipForm onSubmit={handleSubmit} isSubmitting={isSubmitting}/>
+    <MembershipForm key={org} profile={profile} onSubmit={handleSubmit} isSubmitting={isSubmitting}/>
   </section>
 }

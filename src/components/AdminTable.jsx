@@ -1,6 +1,5 @@
 import React from 'react';
 import StatusBadge from './StatusBadge';
-import Button from './Button';
 import { formatDate } from '../utils/dateUtils';
 import { formatCurrency } from '../utils/cardUtils';
 import { Check, X, Eye, ExternalLink } from 'lucide-react';
@@ -13,6 +12,7 @@ export default function AdminTable({
   onReject,
   isProcessing = false,
 }) {
+  const showSeat = members.some(m=>m.seatNumber)
   return (
     <div className="w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
       <table className="w-full text-left border-collapse text-xs sm:text-sm">
@@ -21,7 +21,7 @@ export default function AdminTable({
             <th className="py-3 px-4">Member ID</th>
             <th className="py-3 px-4">Student Name</th>
             <th className="py-3 px-4">Mobile</th>
-            <th className="py-3 px-4">Seat</th>
+            {showSeat && <th className="py-3 px-4">Seat</th>}
             <th className="py-3 px-4">Plan</th>
             <th className="py-3 px-4">Fee Paid</th>
             <th className="py-3 px-4">Joining Date</th>
@@ -49,7 +49,7 @@ export default function AdminTable({
                 <td className="py-3 px-4">
                   <div className="font-semibold text-slate-900">{member.name}</div>
                   <div className="text-[11px] text-slate-400">
-                    S/O {member.fatherName || '-'}
+                    {member.fatherName && 'Guardian · '+member.fatherName}
                   </div>
                 </td>
 
@@ -59,11 +59,11 @@ export default function AdminTable({
                 </td>
 
                 {/* Seat */}
-                <td className="py-3 px-4 whitespace-nowrap">
+                {showSeat && <td className="py-3 px-4 whitespace-nowrap">
                   <span className="font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded text-xs">
-                    #{member.seatNumber}
+                    {member.seatNumber || '—'}
                   </span>
-                </td>
+                </td>}
 
                 {/* Plan */}
                 <td className="py-3 px-4 whitespace-nowrap font-medium text-slate-700">
